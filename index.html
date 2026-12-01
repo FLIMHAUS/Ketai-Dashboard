@@ -3,137 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#db4c3f">
+<meta name="theme-color" content="#efede8">
 <title>Dashboard</title>
 <style>
+  :root { --bg: #efede8; --fg: #111111; --mute: #8b8a85; --soft: #d7d5cf; --line: #111111; --acc: #ff5a1f; }
+  body.dark { --bg: #0c0c0c; --fg: #efede8; --mute: #7d7c78; --soft: #2b2b2a; --line: #efede8; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body { font-family: -apple-system, Roboto, "Segoe UI", sans-serif; font-size: 16px; color: #202020; background: #f4f4f4; }
-  button, input { font-family: inherit; font-size: 16px; }
-  #top { position: sticky; top: 0; z-index: 5; background: #db4c3f; color: #fff; padding: 8px 12px 10px; }
-  #day { font-size: 13px; opacity: .9; }
-  #clock { font-size: 30px; font-weight: bold; line-height: 1.1; }
-  main { padding: 8px; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 15px; }
+  .mono, .lbl, .mi, #setBtn, .cell, .list, .panel p, .panel button, .panel input, #status {
+    font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace; }
+  button, input, a { color: inherit; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 0 14px 30px; }
 
-  .card { display: block; width: 100%; text-align: left; background: #fff; border: 0; border-radius: 10px; padding: 12px; margin: 0 0 8px; color: #202020; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-  .card:focus { outline: 3px solid #db4c3f; outline-offset: -3px; background: #fff7f6; }
-  .lbl { font-size: 12px; font-weight: bold; color: #808080; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; display: block; }
-  .big { font-size: 38px; font-weight: bold; line-height: 1; }
-  .unit { font-size: 15px; font-weight: normal; color: #555; margin-left: 4px; }
-  .sub { font-size: 13px; color: #666; margin-top: 4px; display: block; }
-  .late { color: #d1453b; font-weight: bold; }
-  .ok { color: #058527; font-weight: bold; }
-  .peek { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
-  .peek li { padding: 3px 0; border-top: 1px solid #f0f0f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .go { float: right; font-size: 20px; color: #db4c3f; }
+  /* top bar */
+  #top { position: sticky; top: 0; z-index: 10; background: var(--bg); }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 9px; border-bottom: 1px solid var(--line); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  #setBtn { background: none; border: 1px solid var(--line); padding: 3px 7px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  #setBtn:focus, #setBtn.open { background: var(--fg); color: var(--bg); outline: none; }
+  #menu { position: absolute; right: 14px; top: 40px; min-width: 190px; background: var(--bg); border: 1px solid var(--line); z-index: 20; }
+  .mi { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--soft); padding: 9px 10px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .mi:last-child { border-bottom: 0; }
+  .mi:focus, .mi:hover { outline: none; background: var(--fg); color: var(--bg); }
 
-  .wx { display: flex; align-items: center; }
-  .wx .sym { font-size: 40px; width: 52px; text-align: center; margin-right: 8px; }
-  .hours { display: flex; margin-top: 10px; border-top: 1px solid #f0f0f0; padding-top: 8px; }
-  .hours div { flex: 1; text-align: center; font-size: 12px; color: #666; }
-  .hours b { display: block; font-size: 18px; color: #202020; font-weight: normal; margin: 2px 0; }
-  .rain { display: flex; align-items: flex-end; height: 34px; gap: 3px; margin-top: 8px; }
-  .rain span { flex: 1; background: #4a90d9; border-radius: 2px 2px 0 0; min-height: 2px; }
-  .rain span.dry { background: #ddd; }
-  .rainlbl { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 2px; }
+  /* sections */
+  .sec { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0 14px; text-decoration: none; cursor: pointer; position: relative; }
+  .sec:focus { outline: none; }
+  .sec:focus .lbl > span:first-child::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--acc); margin-right: 7px; vertical-align: 1px; }
+  .lbl { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .lbl .r { color: var(--mute); }
+  .huge { display: block; font-weight: 700; letter-spacing: -.04em; line-height: .86; font-size: 30vw; font-size: min(30vw, 150px); margin: 8px 0 6px -3px; }
+  .two { display: flex; gap: 12px; align-items: flex-start; }
+  .two > * { flex: 1; min-width: 0; }
+  .list { font-size: 11.5px; line-height: 1.5; text-transform: uppercase; letter-spacing: .02em; margin: 0; padding: 0; list-style: none; }
+  .list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list .m { color: var(--mute); }
+  .acc { color: var(--acc); }
 
-  .foot { padding: 6px 4px 20px; }
-  .foot button { display: block; background: none; border: 0; color: #999; font-size: 12px; text-decoration: underline; padding: 4px 0; text-align: left; }
-  .foot button:focus { color: #db4c3f; outline: none; }
-  #status { font-size: 12px; color: #999; padding: 0 4px; }
-  #status.err { color: #b00020; }
+  /* date + dot calendar */
+  .datehead { display: flex; justify-content: space-between; align-items: flex-end; }
+  .mon { font-weight: 700; font-size: 20px; letter-spacing: .01em; text-transform: uppercase; line-height: 1.1; }
+  .yr { color: var(--mute); font-size: 20px; }
+  .wd { color: var(--mute); font-weight: 700; font-size: 20px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; max-width: 300px; }
+  .cal .h { font-family: "SF Mono", Menlo, "Roboto Mono", monospace; font-size: 9px; text-align: center; color: var(--mute); }
+  .cal .h.t { color: var(--acc); }
+  .cal i { display: block; width: 100%; padding-top: 100%; border-radius: 50%; background: var(--soft); }
+  .cal i.past { background: var(--fg); }
+  .cal i.now { background: var(--acc); }
+  .cal i.out { background: none; box-shadow: inset 0 0 0 1px var(--soft); }
 
-  .panel { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
-  .panel input { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; margin: 6px 0; }
-  .panel button { width: 100%; padding: 10px; margin-top: 4px; border: 0; border-radius: 6px; background: #eee; text-align: left; }
-  .panel button.primary { background: #db4c3f; color: #fff; text-align: center; }
-  .panel button:focus { outline: 3px solid #db4c3f; }
-  .panel p { margin: 0 0 4px; font-size: 13px; color: #666; }
+  /* weather */
+  .rain { display: flex; gap: 3px; margin-top: 10px; }
+  .rain span { flex: 1; height: 8px; background: var(--soft); }
+  .rain span.w { background: var(--fg); }
+  .rain span.w.first { background: var(--acc); }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin-top: 12px; }
+  .cell { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 7px 4px; text-align: center; font-size: 10.5px; text-transform: uppercase; }
+  .cell b { display: block; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 19px; letter-spacing: -.02em; margin: 3px 0 2px; }
+  .cell .m { color: var(--mute); }
+
+  /* panels from the settings menu */
+  .panel { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .panel p { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 6px; color: var(--mute); }
+  .panel input { width: 100%; background: none; border: 1px solid var(--line); padding: 9px; font-size: 14px; color: var(--fg); border-radius: 0; }
+  .panel input:focus { outline: none; box-shadow: inset 0 -2px 0 var(--acc); }
+  .panel button { display: block; width: 100%; text-align: left; background: none; border: 1px solid var(--line); border-top: 0; padding: 9px; font-size: 12px; text-transform: uppercase; cursor: pointer; }
+  .panel button:focus, .panel button:hover { outline: none; background: var(--fg); color: var(--bg); }
+  #status { font-size: 10px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; padding: 10px 0; }
   .hide { display: none !important; }
 
-  /* Dark (same setting as the Tasks app) */
-  body.dark { background: #121212; color: #e6e6e6; }
-  .dark #top { background: #1f1f1f; color: #ff8a7a; border-bottom: 1px solid #2c2c2c; }
-  .dark .card, .dark .panel { background: #1c1c1c; color: #e6e6e6; box-shadow: none; }
-  .dark .card:focus { background: #2a1f1e; outline-color: #ff6f61; }
-  .dark .sub, .dark .hours div, .dark .unit, .dark .panel p { color: #9a9a9a; }
-  .dark .hours b { color: #e6e6e6; }
-  .dark .peek li, .dark .hours { border-color: #2a2a2a; }
-  .dark .rain span.dry { background: #333; }
-  .dark .panel input { background: #242424; color: #eee; border-color: #444; }
-  .dark .panel button { background: #2a2a2a; color: #eee; }
-  .dark .panel button.primary { background: #ff6f61; color: #fff; }
-  .dark .go { color: #ff8a7a; }
+  @media (max-width: 300px) { .wrap { padding: 0 10px 24px; } #menu { right: 10px; } .mon, .yr, .wd { font-size: 17px; } }
 </style>
 </head>
 <body>
 <div id="top">
-  <div id="day"></div>
-  <div id="clock"></div>
+  <div class="wrap" style="padding-bottom:0">
+    <div class="bar"><span id="clock" class="mono">--:--</span><button id="setBtn" type="button" aria-haspopup="true">Settings &#9662;</button></div>
+  </div>
+  <div id="menu" class="hide" role="menu">
+    <button class="mi" id="miRefresh" type="button">Refresh</button>
+    <button class="mi" id="miTheme" type="button">Theme: Light</button>
+    <button class="mi" id="miPlace" type="button">Change place</button>
+    <button class="mi" id="miLink" type="button">Tasks link</button>
+    <button class="mi" id="miToken" type="button">Todoist token</button>
+  </div>
 </div>
 
-<main>
-  <a id="tasksCard" class="card" href="#">
-    <span class="go">&rsaquo;</span>
-    <span class="lbl">Tasks today</span>
-    <span id="taskBig" class="big">&ndash;</span>
-    <span id="taskSub" class="sub">Loading&hellip;</span>
-    <ul id="taskPeek" class="peek"></ul>
-  </a>
-
-  <button id="wxCard" class="card" type="button">
-    <span class="lbl" id="wxPlace">Weather</span>
-    <span class="wx"><span id="wxSym" class="sym"></span><span><span id="wxTemp" class="big">&ndash;</span><span id="wxDesc" class="sub"></span></span></span>
-    <span id="wxRainTxt" class="sub"></span>
-    <span id="wxRain" class="rain"></span>
-    <span class="rainlbl"><span>now</span><span>+1h</span><span>+2h</span></span>
-    <span id="wxHours" class="hours"></span>
-  </button>
-
+<div class="wrap">
   <div id="cityPanel" class="panel hide">
-    <p>Search for your town or city</p>
-    <input id="cityInput" type="text" placeholder="e.g. Amsterdam" autocomplete="off">
-    <button id="citySearch" class="primary" type="button">Search</button>
+    <p>Place</p>
+    <input id="cityInput" type="text" placeholder="Amsterdam" autocomplete="off">
+    <button id="citySearch" type="button">Search &rarr;</button>
     <div id="cityResults"></div>
   </div>
-
   <div id="tokenPanel" class="panel hide">
-    <p>Paste your Todoist API token (todoist.com &rarr; Settings &rarr; Integrations &rarr; Developer). If your Tasks app is on the same GitHub address, this is filled in for you.</p>
-    <input id="tokInput" type="password" autocomplete="off" placeholder="API token">
-    <button id="tokSave" class="primary" type="button">Save</button>
+    <p>Todoist API token</p>
+    <input id="tokInput" type="password" autocomplete="off" placeholder="Paste token">
+    <button id="tokSave" type="button">Save &rarr;</button>
+  </div>
+  <div id="linkPanel" class="panel hide">
+    <p>Tasks website</p>
+    <input id="linkInput" type="text" autocomplete="off" placeholder="https://flimhaus.github.io/Todoist/">
+    <button id="linkSave" type="button">Save &rarr;</button>
   </div>
 
-  <div id="linkPanel" class="panel hide">
-    <p>Address of your Tasks website</p>
-    <input id="linkInput" type="text" autocomplete="off" placeholder="https://yourname.github.io/tasks/">
-    <button id="linkSave" class="primary" type="button">Save</button>
+  <!-- tasks -->
+  <a id="tasksCard" class="sec" href="https://flimhaus.github.io/Todoist/">
+    <span class="lbl"><span>Tasks / Today</span><span class="r">Open &rarr;</span></span>
+    <span class="two">
+      <span id="taskBig" class="huge">&ndash;</span>
+    </span>
+    <span class="two">
+      <span id="taskMeta" class="list"></span>
+      <ul id="taskPeek" class="list"></ul>
+    </span>
+  </a>
+
+  <!-- date -->
+  <div class="sec" style="cursor:default">
+    <span class="lbl"><span>Date</span><span class="r" id="weekNo"></span></span>
+    <span id="dayBig" class="huge">--</span>
+    <div class="datehead"><div><div id="monName" class="mon"></div><div id="yearTxt" class="yr"></div></div><div id="wdTxt" class="wd"></div></div>
+    <div id="cal" class="cal"></div>
   </div>
+
+  <!-- weather -->
+  <button id="wxCard" class="sec" type="button">
+    <span class="lbl"><span>Weather</span><span class="r" id="wxPlace"></span></span>
+    <span class="two">
+      <span id="wxTemp" class="huge">&ndash;</span>
+    </span>
+    <span class="two">
+      <ul id="wxMeta" class="list"></ul>
+      <ul id="wxRainTxt" class="list"></ul>
+    </span>
+    <span id="wxRain" class="rain"></span>
+    <span id="wxHours" class="grid"></span>
+  </button>
 
   <div id="status"></div>
-  <div class="foot">
-    <button id="refreshBtn" type="button">Refresh</button>
-    <button id="cityBtn" type="button">Change place</button>
-    <button id="linkBtn" type="button">Tasks link</button>
-    <button id="themeBtn" type="button">Theme</button>
-    <button id="tokenBtn" type="button">Todoist token</button>
-  </div>
-</main>
+</div>
 
 <script>
 (function () {
   "use strict";
   var TODO = "https://api.todoist.com/api/v1";
-  var NL_DAYS = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"];
-  var NL_MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+  var DEFAULT_TASKS = "https://flimhaus.github.io/Todoist/";
+  var DAYS = ["Zo", "Ma", "Di", "Wo", "Do", "Vr", "Za"];
+  var MONTHS = ["Januari", "Februari", "Maart", "April", "Mei", "Juni", "Juli", "Augustus", "September", "Oktober", "November", "December"];
 
   function el(id) { return document.getElementById(id); }
   function txt(n, t) { n.innerHTML = ""; n.appendChild(document.createTextNode(t)); }
   function mk(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.appendChild(document.createTextNode(t)); return e; }
-  // Same storage format and keys as the Tasks app, so the token and theme are shared
+  // same storage keys/format as the Tasks app → token and theme are shared
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function read(k) { try { var v = localStorage.getItem(k); if (!v) return null; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return null; } }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function status(t, bad) { txt(el("status"), t || ""); el("status").className = bad ? "err" : ""; }
+  function pad3(n) { return n < 10 ? "00" + n : n < 100 ? "0" + n : String(n); }
+  function status(t) { txt(el("status"), t || ""); }
   function get(url, headers, done) {
     var x = new XMLHttpRequest(); x.open("GET", url, true);
     for (var h in headers) if (headers.hasOwnProperty(h)) x.setRequestHeader(h, headers[h]);
@@ -148,163 +176,196 @@
     x.send();
   }
 
-  // ---------- theme (shared with Tasks) ----------
+  // ---------- theme (shared with Tasks: "dark" or anything else = light) ----------
   function applyTheme() {
     var dark = read("tl_theme") === "dark";
     document.body.className = dark ? "dark" : "";
-    txt(el("themeBtn"), "Theme: " + (dark ? "Dark" : "Basic"));
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#1f1f1f" : "#db4c3f");
+    txt(el("miTheme"), "Theme: " + (dark ? "Dark" : "Light"));
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0c0c0c" : "#efede8");
   }
-  el("themeBtn").onclick = function () { store("tl_theme", read("tl_theme") === "dark" ? "basic" : "dark"); applyTheme(); };
 
-  // ---------- clock ----------
+  // ---------- clock + date ----------
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  }
+  var lastDay = -1;
   function tick() {
     var d = new Date();
-    txt(el("day"), NL_DAYS[d.getDay()] + " " + d.getDate() + " " + NL_MONTHS[d.getMonth()]);
-    txt(el("clock"), pad(d.getHours()) + ":" + pad(d.getMinutes()));
+    txt(el("clock"), DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "  " + pad(d.getHours()) + ":" + pad(d.getMinutes()));
+    if (d.getDate() === lastDay) return;
+    lastDay = d.getDate();
+    txt(el("dayBig"), pad(d.getDate()));
+    txt(el("monName"), MONTHS[d.getMonth()]);
+    txt(el("yearTxt"), String(d.getFullYear()));
+    txt(el("wdTxt"), DAYS[d.getDay()]);
+    txt(el("weekNo"), "Week " + pad(isoWeek(d)));
+    var cal = el("cal"); cal.innerHTML = "";
+    var todayCol = (d.getDay() + 6) % 7;
+    ["M", "D", "W", "D", "V", "Z", "Z"].forEach(function (h, i) { cal.appendChild(mk("span", "h" + (i === todayCol ? " t" : ""), h)); });
+    var first = new Date(d.getFullYear(), d.getMonth(), 1), lead = (first.getDay() + 6) % 7;
+    var days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    var total = Math.ceil((lead + days) / 7) * 7;
+    for (var i = 0; i < total; i++) {
+      var n = i - lead + 1, cls = "out";
+      if (n >= 1 && n <= days) cls = n < d.getDate() ? "past" : n === d.getDate() ? "now" : "";
+      cal.appendChild(mk("i", cls));
+    }
   }
 
   // ---------- tasks ----------
-  function tasksLink() {
-    var saved = read("db_tasks_url"); if (saved) return saved;
-    var m = location.pathname.match(/^\/[^\/]+\//);   // e.g. /dashboard/ -> /tasks/
-    return m ? location.protocol + "//" + location.host + "/tasks/" : "../tasks/";
-  }
+  function tasksLink() { return read("db_tasks_url") || DEFAULT_TASKS; }
   function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function loadTasks() {
     el("tasksCard").href = tasksLink();
     var token = read("tl_token");
-    if (!token) { txt(el("taskBig"), "?"); txt(el("taskSub"), "Add your Todoist token below (Todoist token)"); return; }
+    if (!token) { txt(el("taskBig"), "000"); setMeta(["No token", "Settings ▾ > Todoist token"]); return; }
     var all = [];
     (function page(cursor) {
       get(TODO + "/tasks/filter?query=" + encodeURIComponent("today | overdue") + "&limit=200" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
         { "Authorization": "Bearer " + token }, function (err, res) {
           if (err) {
             var c = read("db_task_cache");
-            if (c) showTasks(c, true);
-            else { txt(el("taskBig"), "?"); txt(el("taskSub"), err === "auth" ? "Token not accepted" : "Can't reach Todoist"); }
+            if (c) showTasks(c, true); else { txt(el("taskBig"), "---"); setMeta([err === "auth" ? "Token rejected" : "Offline"]); }
             return;
           }
           all = all.concat((res && res.results) || []);
           if (res && res.next_cursor) return page(res.next_cursor);
-          var t0 = today();
           var simple = all.map(function (t) { return { c: t.content, d: t.due ? t.due.date.slice(0, 10) : null, p: t.priority }; });
           store("db_task_cache", simple);
           showTasks(simple, false);
         });
     })(null);
   }
+  function setMeta(lines, accIndex) {
+    var m = el("taskMeta"); m.innerHTML = "";
+    lines.forEach(function (l, i) { var s = mk("span", i === accIndex ? "acc" : (i ? "m" : ""), l); s.style.display = "block"; m.appendChild(s); });
+  }
   function showTasks(list, cached) {
-    var t0 = today();
-    var late = list.filter(function (t) { return t.d && t.d < t0; }).length;
-    var n = list.length;
-    txt(el("taskBig"), String(n));
-    var sub = el("taskSub"); sub.innerHTML = "";
-    if (!n) sub.appendChild(mk("span", "ok", "All done for today"));
-    else {
-      sub.appendChild(document.createTextNode(n === 1 ? "task to do" : "tasks to do"));
-      if (late) { sub.appendChild(document.createTextNode(" · ")); sub.appendChild(mk("span", "late", late + " overdue")); }
-    }
-    if (cached) sub.appendChild(document.createTextNode(" (saved)"));
+    var t0 = today(), late = list.filter(function (t) { return t.d && t.d < t0; }).length;
+    txt(el("taskBig"), pad3(list.length));
+    var lines = [list.length === 1 ? "Task to do" : list.length ? "Tasks to do" : "All done"];
+    if (late) lines.push(late + " overdue");
+    if (cached) lines.push("Saved copy");
+    setMeta(lines, late ? 1 : -1);
     var ul = el("taskPeek"); ul.innerHTML = "";
     list.slice().sort(function (a, b) { return (b.p - a.p) || ((a.d || "") < (b.d || "") ? -1 : 1); })
-      .slice(0, 3).forEach(function (t) { ul.appendChild(mk("li", "", "○ " + t.c)); });
+      .slice(0, 4).forEach(function (t) { ul.appendChild(mk("li", "", t.c)); });
+    if (list.length > 4) ul.appendChild(mk("li", "m", "+" + (list.length - 4) + " more"));
   }
 
   // ---------- weather (Open-Meteo, free, no key) ----------
-  function wxInfo(code, day) {
-    if (code === 0) return [day ? "☀️" : "🌙", "Clear"];
-    if (code === 1) return [day ? "🌤️" : "🌙", "Mostly clear"];
-    if (code === 2) return ["⛅", "Partly cloudy"];
-    if (code === 3) return ["☁️", "Cloudy"];
-    if (code === 45 || code === 48) return ["🌫️", "Fog"];
-    if (code >= 51 && code <= 57) return ["🌦️", "Drizzle"];
-    if (code >= 61 && code <= 67) return ["🌧️", "Rain"];
-    if (code >= 71 && code <= 77) return ["❄️", "Snow"];
-    if (code >= 80 && code <= 82) return ["🌦️", "Showers"];
-    if (code === 85 || code === 86) return ["🌨️", "Snow showers"];
-    if (code >= 95) return ["⛈️", "Thunderstorm"];
-    return ["☁️", ""];
+  function wxWord(code) {
+    if (code === 0) return "Clear";
+    if (code === 1) return "Mostly clear";
+    if (code === 2) return "Partly cloudy";
+    if (code === 3) return "Cloudy";
+    if (code === 45 || code === 48) return "Fog";
+    if (code >= 51 && code <= 57) return "Drizzle";
+    if (code >= 61 && code <= 67) return "Rain";
+    if (code >= 71 && code <= 77) return "Snow";
+    if (code >= 80 && code <= 82) return "Showers";
+    if (code === 85 || code === 86) return "Snow showers";
+    if (code >= 95) return "Storm";
+    return "—";
+  }
+  function wxShort(code) {
+    if (code <= 1) return "Clr"; if (code === 2) return "Pcl"; if (code === 3) return "Cld";
+    if (code === 45 || code === 48) return "Fog"; if (code >= 71 && code <= 77 || code === 85 || code === 86) return "Snw";
+    if (code >= 95) return "Stm"; return "Rn";
   }
   function place() { return read("db_place") || { name: "Amsterdam", lat: 52.37, lon: 4.89 }; }
   function loadWeather() {
     var p = place();
-    txt(el("wxPlace"), "Weather · " + p.name);
+    txt(el("wxPlace"), p.name);
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon +
-      "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m" +
-      "&hourly=temperature_2m,weather_code,precipitation_probability,is_day" +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+      "&hourly=temperature_2m,weather_code,precipitation_probability" +
       "&daily=temperature_2m_max,temperature_2m_min" +
       "&minutely_15=precipitation&forecast_minutely_15=12&timezone=auto&forecast_days=2";
     get(url, {}, function (err, d) {
-      if (err || !d || !d.current) { var c = read("db_wx_cache"); if (c) showWeather(c, true); else txt(el("wxDesc"), "Weather unavailable"); return; }
-      store("db_wx_cache", d);
-      showWeather(d, false);
+      if (err || !d || !d.current) { var c = read("db_wx_cache"); if (c) showWeather(c, true); return; }
+      store("db_wx_cache", d); showWeather(d, false);
     });
   }
+  function li(ul, t, cls) { ul.appendChild(mk("li", cls || "", t)); }
   function showWeather(d, cached) {
-    var c = d.current, info = wxInfo(c.weather_code, c.is_day);
-    txt(el("wxSym"), info[0]);
-    var t = el("wxTemp"); t.innerHTML = ""; t.appendChild(document.createTextNode(Math.round(c.temperature_2m) + "°"));
-    var desc = info[1] + " · feels " + Math.round(c.apparent_temperature) + "°";
-    if (d.daily) desc += " · " + Math.round(d.daily.temperature_2m_min[0]) + "°/" + Math.round(d.daily.temperature_2m_max[0]) + "°";
-    txt(el("wxDesc"), desc + (cached ? " (saved)" : ""));
+    var c = d.current, t = Math.round(c.temperature_2m);
+    txt(el("wxTemp"), (t < 0 ? "-" : "") + pad(Math.abs(t)) + "°");
+    var meta = el("wxMeta"); meta.innerHTML = "";
+    li(meta, wxWord(c.weather_code));
+    li(meta, "Feels " + Math.round(c.apparent_temperature) + "°", "m");
+    if (d.daily) li(meta, "L " + Math.round(d.daily.temperature_2m_min[0]) + "° / H " + Math.round(d.daily.temperature_2m_max[0]) + "°", "m");
+    li(meta, "Wind " + Math.round(c.wind_speed_10m) + " km/h", "m");
+    if (cached) li(meta, "Saved copy", "m");
 
-    // Rain in the next 2 hours (15-minute steps)
-    var bars = el("wxRain"); bars.innerHTML = "";
     var m = d.minutely_15, now = Date.now(), vals = [], times = [];
-    if (m && m.time) {
-      for (var i = 0; i < m.time.length && vals.length < 8; i++) {
-        var tt = new Date(m.time[i]).getTime();
-        if (tt + 15 * 60000 < now) continue;
-        vals.push(m.precipitation[i] || 0); times.push(m.time[i]);
-      }
+    if (m && m.time) for (var i = 0; i < m.time.length && vals.length < 8; i++) {
+      if (new Date(m.time[i]).getTime() + 15 * 60000 < now) continue;
+      vals.push(m.precipitation[i] || 0); times.push(m.time[i]);
     }
-    var max = Math.max.apply(null, vals.concat([0.5]));
-    vals.forEach(function (v) { var s = mk("span", v > 0.02 ? "" : "dry"); s.style.height = Math.max(6, Math.round(v / max * 100)) + "%"; bars.appendChild(s); });
     var first = -1; for (var j = 0; j < vals.length; j++) if (vals[j] > 0.02) { first = j; break; }
-    var rt = el("wxRainTxt");
-    if (!vals.length) txt(rt, "");
-    else if (first < 0) txt(rt, "☔ Dry for the next 2 hours");
-    else if (first === 0) txt(rt, "☔ Raining now");
-    else txt(rt, "☔ Rain from about " + times[first].slice(11, 16));
+    var bars = el("wxRain"); bars.innerHTML = "";
+    vals.forEach(function (v, k) { bars.appendChild(mk("span", v > 0.02 ? "w" + (k === first ? " first" : "") : "")); });
+    var rt = el("wxRainTxt"); rt.innerHTML = "";
+    li(rt, "Next 2 h", "m");
+    if (!vals.length) li(rt, "—");
+    else if (first < 0) li(rt, "Dry");
+    else if (first === 0) li(rt, "Raining now", "acc");
+    else li(rt, "Rain " + times[first].slice(11, 16), "acc");
 
-    // Next 5 hours
     var h = d.hourly, row = el("wxHours"); row.innerHTML = "";
     if (h && h.time) {
       var shown = 0;
       for (var k = 0; k < h.time.length && shown < 5; k++) {
         if (new Date(h.time[k]).getTime() < now) continue;
-        var cell = mk("div"), hi = wxInfo(h.weather_code[k], h.is_day ? h.is_day[k] : 1);
-        cell.appendChild(document.createTextNode(h.time[k].slice(11, 13) + "u"));
-        cell.appendChild(mk("b", "", hi[0]));
-        cell.appendChild(document.createTextNode(Math.round(h.temperature_2m[k]) + "°" + (h.precipitation_probability && h.precipitation_probability[k] >= 30 ? " " + h.precipitation_probability[k] + "%" : "")));
+        var cell = mk("span", "cell");
+        cell.appendChild(mk("span", "m", h.time[k].slice(11, 13) + ":00"));
+        cell.appendChild(mk("b", "", Math.round(h.temperature_2m[k]) + "°"));
+        var pr = h.precipitation_probability ? h.precipitation_probability[k] : 0;
+        cell.appendChild(mk("span", pr >= 50 ? "" : "m", pr >= 30 ? pr + "%" : wxShort(h.weather_code[k])));
         row.appendChild(cell); shown++;
       }
     }
   }
 
-  // ---------- place search ----------
-  function togglePanel(id) {
-    ["cityPanel", "tokenPanel", "linkPanel"].forEach(function (p) { if (p !== id) el(p).className = "panel hide"; });
-    var open = el(id).className.indexOf("hide") >= 0;
-    el(id).className = open ? "panel" : "panel hide";
-    if (open) { var i = el(id).querySelector("input"); if (i) { i.focus(); window.scrollTo(0, el(id).offsetTop - 60); } }
+  // ---------- settings dropdown ----------
+  function menuOpen() { return el("menu").className.indexOf("hide") < 0; }
+  function openMenu() { el("menu").className = ""; el("setBtn").className = "open"; el("miRefresh").focus(); }
+  function closeMenu(back) { el("menu").className = "hide"; el("setBtn").className = ""; if (back) el("setBtn").focus(); }
+  el("setBtn").onclick = function () { if (menuOpen()) closeMenu(true); else openMenu(); };
+  document.addEventListener("click", function (e) {
+    if (!menuOpen()) return;
+    var n = e.target; while (n) { if (n === el("menu") || n === el("setBtn")) return; n = n.parentNode; }
+    closeMenu(false);
+  });
+  function showPanel(id) {
+    closeMenu(false);
+    ["cityPanel", "tokenPanel", "linkPanel"].forEach(function (p) { el(p).className = p === id ? "panel" : "panel hide"; });
+    window.scrollTo(0, 0);
+    var i = el(id).querySelector("input"); if (i) i.focus();
   }
-  el("cityBtn").onclick = function () { togglePanel("cityPanel"); };
+  function hidePanels() { ["cityPanel", "tokenPanel", "linkPanel"].forEach(function (p) { el(p).className = "panel hide"; }); }
+  el("miRefresh").onclick = function () { closeMenu(true); refreshAll(); };
+  el("miTheme").onclick = function () { store("tl_theme", read("tl_theme") === "dark" ? "basic" : "dark"); applyTheme(); };
+  el("miPlace").onclick = function () { showPanel("cityPanel"); };
+  el("miToken").onclick = function () { showPanel("tokenPanel"); };
+  el("miLink").onclick = function () { el("linkInput").value = tasksLink(); showPanel("linkPanel"); };
+
   function searchCity() {
     var q = el("cityInput").value.replace(/^\s+|\s+$/g, ""); if (!q) return;
-    var box = el("cityResults"); txt(box, "Searching…");
+    var box = el("cityResults"); box.innerHTML = "";
     get("https://geocoding-api.open-meteo.com/v1/search?count=5&language=nl&name=" + encodeURIComponent(q), {}, function (err, d) {
-      box.innerHTML = "";
       var res = (d && d.results) || [];
-      if (err || !res.length) { txt(box, "Nothing found"); return; }
+      if (err || !res.length) { var nb = mk("button", "", "Nothing found"); nb.type = "button"; box.appendChild(nb); return; }
       res.forEach(function (r) {
-        var b = mk("button", "", r.name + (r.admin1 ? ", " + r.admin1 : "") + (r.country_code ? " (" + r.country_code + ")" : ""));
+        var b = mk("button", "", r.name + (r.admin1 ? ", " + r.admin1 : "") + (r.country_code ? " · " + r.country_code : ""));
         b.type = "button";
         b.onclick = function () {
           store("db_place", { name: r.name, lat: r.latitude, lon: r.longitude });
-          el("cityPanel").className = "panel hide"; el("cityInput").value = ""; box.innerHTML = "";
-          loadWeather(); el("wxCard").focus();
+          hidePanels(); el("cityInput").value = ""; box.innerHTML = ""; loadWeather(); el("wxCard").focus();
         };
         box.appendChild(b);
       });
@@ -313,36 +374,39 @@
   }
   el("citySearch").onclick = searchCity;
   el("cityInput").onkeydown = function (e) { if (e.keyCode === 13) searchCity(); };
-
-  // ---------- token + link ----------
-  el("tokenBtn").onclick = function () { togglePanel("tokenPanel"); };
   el("tokSave").onclick = function () {
     var t = el("tokInput").value.replace(/\s+/g, ""); if (!t) return;
-    store("tl_token", t); el("tokInput").value = ""; el("tokenPanel").className = "panel hide"; loadTasks(); el("tasksCard").focus();
+    store("tl_token", t); el("tokInput").value = ""; hidePanels(); loadTasks(); el("tasksCard").focus();
   };
-  el("linkBtn").onclick = function () { el("linkInput").value = tasksLink(); togglePanel("linkPanel"); };
   el("linkSave").onclick = function () {
     var v = el("linkInput").value.replace(/^\s+|\s+$/g, "");
-    store("db_tasks_url", v || null); el("linkPanel").className = "panel hide"; el("tasksCard").href = tasksLink(); el("tasksCard").focus();
+    store("db_tasks_url", v && v !== DEFAULT_TASKS ? v : null); hidePanels(); el("tasksCard").href = tasksLink(); el("tasksCard").focus();
   };
 
   // ---------- refresh ----------
-  function refreshAll() { status("Updating…"); loadTasks(); loadWeather(); setTimeout(function () { status("Updated " + pad(new Date().getHours()) + ":" + pad(new Date().getMinutes())); }, 900); }
-  el("refreshBtn").onclick = refreshAll;
-  el("wxCard").onclick = function () { loadWeather(); };
+  function refreshAll() {
+    status("Updating…"); loadTasks(); loadWeather();
+    setTimeout(function () { var d = new Date(); status("Updated " + pad(d.getHours()) + ":" + pad(d.getMinutes())); }, 900);
+  }
+  el("wxCard").onclick = loadWeather;
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { tick(); refreshAll(); } });
   setInterval(tick, 15000);
   setInterval(refreshAll, 10 * 60000);
 
   // ---------- keypad: up/down one item at a time ----------
   function navList() {
-    var l = [], all = document.querySelectorAll(".card, .panel:not(.hide) input, .panel:not(.hide) button, .foot button");
-    for (var i = 0; i < all.length; i++) if (all[i].offsetParent !== null) l.push(all[i]);
+    var l = [], q = menuOpen()
+      ? "#setBtn, #menu .mi"
+      : "#setBtn, .panel:not(.hide) input, .panel:not(.hide) button, a.sec, button.sec";
+    var all = document.querySelectorAll(q);
+    for (var i = 0; i < all.length; i++) if (all[i].offsetParent !== null || all[i].id === "setBtn") l.push(all[i]);
     return l;
   }
   var navTarget = null, navTimer = null, navLast = 0;
   document.addEventListener("keydown", function (e) {
-    var c = e.keyCode, up = e.key === "ArrowUp" || c === 38, down = e.key === "ArrowDown" || c === 40;
+    var c = e.keyCode;
+    if ((c === 27 || e.key === "Escape") && menuOpen()) { closeMenu(true); return; }
+    var up = e.key === "ArrowUp" || c === 38, down = e.key === "ArrowDown" || c === 40;
     if (!up && !down) return;
     var now = Date.now(); if (now - navLast < 60) { e.preventDefault(); return; } navLast = now;
     var list = navList(); if (!list.length) return;
@@ -352,10 +416,12 @@
     navTarget = next; clearTimeout(navTimer);
     navTimer = setTimeout(function () {
       if (document.activeElement !== navTarget) navTarget.focus();
-      var r = navTarget.getBoundingClientRect(), top = el("top").offsetHeight + 4;
-      if (r.top < top) window.scrollBy(0, r.top - top - 6);
-      else if (r.bottom > window.innerHeight) window.scrollBy(0, r.bottom - window.innerHeight + 6);
-      if (navTarget === list[0]) window.scrollTo(0, 0);
+      if (!menuOpen()) {
+        var r = navTarget.getBoundingClientRect(), top = el("top").offsetHeight + 4;
+        if (r.top < top) window.scrollBy(0, r.top - top - 6);
+        else if (r.bottom > window.innerHeight) window.scrollBy(0, Math.min(r.top - top - 6, r.bottom - window.innerHeight + 6));
+        if (navTarget === el("setBtn")) window.scrollTo(0, 0);
+      }
       navTarget = null;
     }, 40);
   }, true);
