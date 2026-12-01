@@ -1,145 +1,213 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#efede8">
+<meta name="theme-color" content="#f3eee2">
 <title>Dashboard</title>
 <style>
-  :root { --bg: #efede8; --fg: #111111; --mute: #8b8a85; --soft: #d7d5cf; --line: #111111; --acc: #ff5a1f; }
-  body.dark { --bg: #0c0c0c; --fg: #efede8; --mute: #7d7c78; --soft: #2b2b2a; --line: #efede8; }
+  :root { --bg: #e9e3d4; --win: #f3eee2; --fg: #1c1b19; --mute: #8d877a; --off: #d9d2c1; --dmoff: rgba(28,27,25,.09); --acc: #ff5a1f; --sh: 3px; }
+  body.dark { --bg: #050505; --win: #0e0e0d; --fg: #efe9dc; --mute: #77736a; --off: #2a2926; --dmoff: rgba(239,233,220,.10); }
+  html, body { overflow-x: hidden; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
-  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 15px; }
-  .mono, .lbl, .mi, #setBtn, .cell, .list, .panel p, .panel button, .panel input, #status {
-    font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace; }
-  button, input, a { color: inherit; }
-  .wrap { max-width: 520px; margin: 0 auto; padding: 0 14px 30px; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg); color: var(--fg);
+    background-image: radial-gradient(var(--off) 1px, transparent 1.3px); background-size: 7px 7px;
+    font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 11px; line-height: 1.35; letter-spacing: .02em; text-transform: uppercase;
+  }
+  button, input, a { font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 6px 11px 18px 8px; }
 
-  /* top bar */
-  #top { position: sticky; top: 0; z-index: 10; background: var(--bg); }
-  .bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 9px; border-bottom: 1px solid var(--line); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-  #setBtn { background: none; border: 1px solid var(--line); padding: 3px 7px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
-  #setBtn:focus, #setBtn.open { background: var(--fg); color: var(--bg); outline: none; }
-  #menu { position: absolute; right: 14px; top: 40px; min-width: 190px; background: var(--bg); border: 1px solid var(--line); z-index: 20; }
-  .mi { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--soft); padding: 9px 10px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
-  .mi:last-child { border-bottom: 0; }
-  .mi:focus, .mi:hover { outline: none; background: var(--fg); color: var(--bg); }
+  /* ---------- top bar ---------- */
+  #top { position: sticky; top: 0; z-index: 30; background: var(--win); border-bottom: 2px solid var(--fg); }
+  .topin { max-width: 460px; margin: 0 auto; display: flex; align-items: center; padding: 4px 8px; gap: 6px; }
+  .logo { display: flex; gap: 2px; }
+  .logo i { width: 5px; height: 5px; border-radius: 50%; background: var(--fg); display: block; }
+  .logo i:nth-child(2) { background: var(--acc); }
+  #topTxt { flex: 1; font-weight: bold; white-space: nowrap; overflow: hidden; }
+  #menuBtn { background: var(--win); border: 2px solid var(--fg); box-shadow: 2px 2px 0 var(--fg); padding: 1px 6px; cursor: pointer; font-weight: bold; }
+  #menuBtn:focus, #menuBtn.open { background: var(--fg); color: var(--win); outline: none; }
 
-  /* sections */
-  .sec { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0 14px; text-decoration: none; cursor: pointer; position: relative; }
-  .sec:focus { outline: none; }
-  .sec:focus .lbl > span:first-child::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--acc); margin-right: 7px; vertical-align: 1px; }
-  .lbl { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
-  .lbl .r { color: var(--mute); }
-  .huge { display: block; font-weight: 700; letter-spacing: -.04em; line-height: .86; font-size: 30vw; font-size: min(30vw, 150px); margin: 8px 0 6px -3px; }
-  .two { display: flex; gap: 12px; align-items: flex-start; }
-  .two > * { flex: 1; min-width: 0; }
-  .list { font-size: 11.5px; line-height: 1.5; text-transform: uppercase; letter-spacing: .02em; margin: 0; padding: 0; list-style: none; }
-  .list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .list .m { color: var(--mute); }
+  /* ---------- windows ---------- */
+  .win { display: block; width: 100%; text-align: left; background: var(--win); border: 2px solid var(--fg); box-shadow: var(--sh) var(--sh) 0 var(--fg); margin: 0 0 10px; padding: 0; text-decoration: none; cursor: pointer; }
+  .win:focus { outline: none; }
+  .tb { display: flex; align-items: center; gap: 5px; padding: 2px 5px; border-bottom: 2px solid var(--fg); font-weight: bold; }
+  .tb .dots { display: flex; gap: 2px; }
+  .tb .dots i { width: 7px; height: 7px; border: 1.5px solid var(--fg); border-radius: 50%; display: block; }
+  .tb .dots i:first-child { background: var(--fg); }
+  .tb .ttl { padding: 0 4px; background: var(--win); }
+  .tb .stripes { flex: 1; height: 7px; background: repeating-linear-gradient(180deg, var(--fg) 0 1px, transparent 1px 2.5px); }
+  .tb .r { background: var(--win); padding-left: 4px; color: var(--mute); font-weight: normal; }
+  .win:focus .tb { background: var(--fg); color: var(--win); }
+  .win:focus .tb .ttl, .win:focus .tb .r { background: var(--fg); color: var(--win); }
+  .win:focus .tb .stripes { background: repeating-linear-gradient(180deg, var(--win) 0 1px, transparent 1px 2.5px); }
+  .win:focus .tb .dots i { border-color: var(--win); }
+  .win:focus .tb .dots i:first-child { background: var(--acc); border-color: var(--acc); }
+  .bd { padding: 7px 7px 8px; }
+
+  /* ---------- dot-matrix numbers ---------- */
+  .dm { display: inline-grid; gap: 1.5px; vertical-align: bottom; }
+  .dm b { width: var(--d, 4px); height: var(--d, 4px); border-radius: 50%; background: var(--dmoff); display: block; }
+  .dm b.on { background: var(--fg); }
+  .dm.big { --d: 4.5px; }
+  .dm { flex: none; }
+  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+  .kv { text-align: right; min-width: 0; overflow: hidden; font-size: 10px; }
+  .kv div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m { color: var(--mute); }
   .acc { color: var(--acc); }
+  .hr { border: 0; border-top: 1px dashed var(--fg); margin: 7px 0; }
 
-  /* date + dot calendar */
-  .datehead { display: flex; justify-content: space-between; align-items: flex-end; }
-  .mon { font-weight: 700; font-size: 20px; letter-spacing: .01em; text-transform: uppercase; line-height: 1.1; }
-  .yr { color: var(--mute); font-size: 20px; }
-  .wd { color: var(--mute); font-weight: 700; font-size: 20px; }
-  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; max-width: 300px; }
-  .cal .h { font-family: "SF Mono", Menlo, "Roboto Mono", monospace; font-size: 9px; text-align: center; color: var(--mute); }
-  .cal .h.t { color: var(--acc); }
-  .cal i { display: block; width: 100%; padding-top: 100%; border-radius: 50%; background: var(--soft); }
+  /* clock window */
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 6px; }
+  .cal .h { text-align: center; font-size: 8px; color: var(--mute); }
+  .cal .h.t { color: var(--acc); font-weight: bold; }
+  .cal i { display: block; height: 7px; width: 7px; margin: 0 auto; border-radius: 50%; background: var(--off); }
   .cal i.past { background: var(--fg); }
-  .cal i.now { background: var(--acc); }
-  .cal i.out { background: none; box-shadow: inset 0 0 0 1px var(--soft); }
+  .cal i.now { background: var(--acc); box-shadow: 0 0 0 1.5px var(--win), 0 0 0 2.5px var(--acc); }
+  .cal i.out { background: none; }
+
+  /* tasks */
+  .tasks { list-style: none; margin: 0; padding: 0; }
+  .tasks li { display: flex; gap: 6px; padding: 2px 0; white-space: nowrap; overflow: hidden; }
+  .tasks li span { overflow: hidden; text-overflow: ellipsis; }
+  .box { flex: none; width: 9px; height: 9px; border: 1.5px solid var(--fg); margin-top: 2px; }
+  .box.late { border-color: var(--acc); }
 
   /* weather */
-  .rain { display: flex; gap: 3px; margin-top: 10px; }
-  .rain span { flex: 1; height: 8px; background: var(--soft); }
-  .rain span.w { background: var(--fg); }
-  .rain span.w.first { background: var(--acc); }
-  .grid { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin-top: 12px; }
-  .cell { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 7px 4px; text-align: center; font-size: 10.5px; text-transform: uppercase; }
-  .cell b { display: block; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 19px; letter-spacing: -.02em; margin: 3px 0 2px; }
-  .cell .m { color: var(--mute); }
+  .rain { display: flex; gap: 3px; align-items: center; }
+  .rain b { width: 8px; height: 8px; border-radius: 50%; background: var(--off); display: block; }
+  .rain b.w { background: var(--fg); }
+  .rain b.w.first { background: var(--acc); }
+  .hours { display: grid; grid-template-columns: repeat(5, 1fr); border: 1.5px solid var(--fg); margin-top: 7px; }
+  .hours div { text-align: center; padding: 3px 0; border-right: 1.5px solid var(--fg); font-size: 9.5px; }
+  .hours div:last-child { border-right: 0; }
+  .hours strong { display: block; font-size: 12px; }
+  .wear { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .tag { border: 1.5px solid var(--fg); padding: 1px 5px; font-weight: bold; background: var(--win); }
+  .tag.k { background: var(--fg); color: var(--win); }
 
-  /* panels from the settings menu */
-  .panel { border-bottom: 1px solid var(--line); padding: 12px 0; }
-  .panel p { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 6px; color: var(--mute); }
-  .panel input { width: 100%; background: none; border: 1px solid var(--line); padding: 9px; font-size: 14px; color: var(--fg); border-radius: 0; }
-  .panel input:focus { outline: none; box-shadow: inset 0 -2px 0 var(--acc); }
-  .panel button { display: block; width: 100%; text-align: left; background: none; border: 1px solid var(--line); border-top: 0; padding: 9px; font-size: 12px; text-transform: uppercase; cursor: pointer; }
-  .panel button:focus, .panel button:hover { outline: none; background: var(--fg); color: var(--bg); }
-  #status { font-size: 10px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; padding: 10px 0; }
+  /* ---------- menu ---------- */
+  #menu { position: absolute; right: 8px; top: 30px; width: 200px; z-index: 40; }
+  #menu .win { margin: 0; cursor: default; }
+  .mi { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; border-bottom: 1px dashed var(--off); padding: 6px 7px; cursor: pointer; text-align: left; }
+  .mi:last-child { border-bottom: 0; }
+  .mi svg { flex: none; width: 14px; height: 14px; shape-rendering: crispEdges; }
+  .mi svg rect { fill: var(--fg); }
+  .mi .k { margin-left: auto; border: 1.5px solid var(--fg); padding: 0 3px; font-size: 9px; }
+  .mi .lb { white-space: nowrap; }
+  .mi:focus, .mi:hover { outline: none; background: var(--fg); color: var(--win); }
+  .mi:focus svg rect, .mi:hover svg rect { fill: var(--win); }
+  .mi:focus .k, .mi:hover .k { border-color: var(--acc); color: var(--acc); }
+  .menuhint { padding: 4px 7px; border-top: 2px solid var(--fg); color: var(--mute); font-size: 9px; }
+
+  /* ---------- config panels ---------- */
+  .panel input { width: 100%; background: var(--win); color: var(--fg); border: 1.5px solid var(--fg); padding: 6px; border-radius: 0; text-transform: none; }
+  .panel input:focus { outline: none; box-shadow: inset 0 -3px 0 var(--acc); }
+  .pbtn { display: block; width: 100%; text-align: left; background: var(--win); border: 1.5px solid var(--fg); border-top: 0; padding: 5px 6px; cursor: pointer; }
+  .pbtn:focus, .pbtn:hover { outline: none; background: var(--fg); color: var(--win); }
+  #status { color: var(--mute); font-size: 9px; padding: 0 2px; }
   .hide { display: none !important; }
-
-  @media (max-width: 300px) { .wrap { padding: 0 10px 24px; } #menu { right: 10px; } .mon, .yr, .wd { font-size: 17px; } }
 </style>
 </head>
 <body>
 <div id="top">
-  <div class="wrap" style="padding-bottom:0">
-    <div class="bar"><span id="clock" class="mono">--:--</span><button id="setBtn" type="button" aria-haspopup="true">Settings &#9662;</button></div>
+  <div class="topin">
+    <span class="logo"><i></i><i></i><i></i></span>
+    <span id="topTxt">DASH.SYS</span>
+    <button id="menuBtn" type="button" aria-haspopup="true">&#9776; MENU</button>
   </div>
-  <div id="menu" class="hide" role="menu">
-    <button class="mi" id="miRefresh" type="button">Refresh</button>
-    <button class="mi" id="miTheme" type="button">Theme: Light</button>
-    <button class="mi" id="miPlace" type="button">Change place</button>
-    <button class="mi" id="miLink" type="button">Tasks link</button>
-    <button class="mi" id="miToken" type="button">Todoist token</button>
+</div>
+
+<div id="menu" class="hide">
+  <div class="win">
+    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">MENU.CFG</span><span class="stripes"></span></div>
+    <button class="mi" id="miRefresh" type="button">
+      <svg viewBox="0 0 7 7"><rect x="1" y="1" width="4" height="1"/><rect x="5" y="0" width="1" height="3"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="2" width="1" height="4"/><rect x="1" y="5" width="4" height="1"/><rect x="5" y="4" width="1" height="1"/></svg>
+      <span class="lb">Vernieuwen</span><span class="k">1</span></button>
+    <button class="mi" id="miTheme" type="button">
+      <svg viewBox="0 0 7 7"><rect x="2" y="0" width="3" height="1"/><rect x="1" y="1" width="2" height="1"/><rect x="0" y="2" width="2" height="3"/><rect x="1" y="5" width="2" height="1"/><rect x="2" y="6" width="4" height="1"/><rect x="5" y="5" width="2" height="1"/></svg>
+      <span class="lb" id="miThemeTxt">Thema: licht</span><span class="k">2</span></button>
+    <button class="mi" id="miPlace" type="button">
+      <svg viewBox="0 0 7 7"><rect x="2" y="0" width="3" height="1"/><rect x="1" y="1" width="1" height="3"/><rect x="5" y="1" width="1" height="3"/><rect x="3" y="2" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="2"/></svg>
+      <span class="lb">Plaats</span><span class="k">3</span></button>
+    <button class="mi" id="miLink" type="button">
+      <svg viewBox="0 0 7 7"><rect x="0" y="3" width="1" height="3"/><rect x="1" y="6" width="2" height="1"/><rect x="1" y="2" width="2" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="6" y="1" width="1" height="3"/><rect x="4" y="4" width="2" height="1"/></svg>
+      <span class="lb">Takenlink</span><span class="k">4</span></button>
+    <button class="mi" id="miToken" type="button">
+      <svg viewBox="0 0 7 7"><rect x="0" y="1" width="3" height="1"/><rect x="0" y="2" width="1" height="2"/><rect x="2" y="2" width="1" height="2"/><rect x="0" y="4" width="3" height="1"/><rect x="3" y="3" width="4" height="1"/><rect x="5" y="4" width="1" height="2"/><rect x="6" y="4" width="1" height="1"/></svg>
+      <span class="lb">Todoist-token</span><span class="k">5</span></button>
+    <div class="menuhint">0 / # = SLUITEN</div>
   </div>
 </div>
 
 <div class="wrap">
-  <div id="cityPanel" class="panel hide">
-    <p>Place</p>
-    <input id="cityInput" type="text" placeholder="Amsterdam" autocomplete="off">
-    <button id="citySearch" type="button">Search &rarr;</button>
-    <div id="cityResults"></div>
+  <!-- config panels -->
+  <div id="cityPanel" class="win panel hide" style="cursor:default">
+    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">PLACE.CFG</span><span class="stripes"></span></div>
+    <div class="bd">
+      <input id="cityInput" type="text" placeholder="Amsterdam" autocomplete="off">
+      <button id="citySearch" class="pbtn" type="button">&gt; Zoeken</button>
+      <div id="cityResults"></div>
+    </div>
   </div>
-  <div id="tokenPanel" class="panel hide">
-    <p>Todoist API token</p>
-    <input id="tokInput" type="password" autocomplete="off" placeholder="Paste token">
-    <button id="tokSave" type="button">Save &rarr;</button>
+  <div id="tokenPanel" class="win panel hide" style="cursor:default">
+    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">TOKEN.KEY</span><span class="stripes"></span></div>
+    <div class="bd">
+      <input id="tokInput" type="password" autocomplete="off" placeholder="Todoist API token">
+      <button id="tokSave" class="pbtn" type="button">&gt; Opslaan</button>
+    </div>
   </div>
-  <div id="linkPanel" class="panel hide">
-    <p>Tasks website</p>
-    <input id="linkInput" type="text" autocomplete="off" placeholder="https://flimhaus.github.io/Todoist/">
-    <button id="linkSave" type="button">Save &rarr;</button>
+  <div id="linkPanel" class="win panel hide" style="cursor:default">
+    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">LINK.URL</span><span class="stripes"></span></div>
+    <div class="bd">
+      <input id="linkInput" type="text" autocomplete="off" placeholder="https://flimhaus.github.io/Todoist/">
+      <button id="linkSave" class="pbtn" type="button">&gt; Opslaan</button>
+    </div>
+  </div>
+
+  <!-- clock + calendar -->
+  <div class="win" id="clockWin" style="cursor:default">
+    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">CLOCK.EXE</span><span class="stripes"></span><span class="r" id="weekNo"></span></div>
+    <div class="bd">
+      <div class="row">
+        <span id="clockDm" class="dm big"></span>
+        <div class="kv"><div id="dayTxt"></div><div class="m" id="dateTxt"></div></div>
+      </div>
+      <div id="cal" class="cal"></div>
+    </div>
   </div>
 
   <!-- tasks -->
-  <a id="tasksCard" class="sec" href="https://flimhaus.github.io/Todoist/">
-    <span class="lbl"><span>Tasks / Today</span><span class="r">Open &rarr;</span></span>
-    <span class="two">
-      <span id="taskBig" class="huge">&ndash;</span>
-    </span>
-    <span class="two">
-      <span id="taskMeta" class="list"></span>
-      <ul id="taskPeek" class="list"></ul>
-    </span>
+  <a id="tasksCard" class="win" href="https://flimhaus.github.io/Todoist/">
+    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">TASKS.DAT</span><span class="stripes"></span><span class="r">OPEN &gt;</span></div>
+    <div class="bd">
+      <div class="row">
+        <span id="taskDm" class="dm"></span>
+        <div class="kv" id="taskMeta"></div>
+      </div>
+      <hr class="hr">
+      <ul id="taskPeek" class="tasks"></ul>
+    </div>
   </a>
 
-  <!-- date -->
-  <div class="sec" style="cursor:default">
-    <span class="lbl"><span>Date</span><span class="r" id="weekNo"></span></span>
-    <span id="dayBig" class="huge">--</span>
-    <div class="datehead"><div><div id="monName" class="mon"></div><div id="yearTxt" class="yr"></div></div><div id="wdTxt" class="wd"></div></div>
-    <div id="cal" class="cal"></div>
-  </div>
-
   <!-- weather -->
-  <button id="wxCard" class="sec" type="button">
-    <span class="lbl"><span>Weather</span><span class="r" id="wxPlace"></span></span>
-    <span class="two">
-      <span id="wxTemp" class="huge">&ndash;</span>
-    </span>
-    <span class="two">
-      <ul id="wxMeta" class="list"></ul>
-      <ul id="wxRainTxt" class="list"></ul>
-    </span>
-    <span id="wxRain" class="rain"></span>
-    <span id="wxHours" class="grid"></span>
+  <button id="wxCard" class="win" type="button">
+    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">WEATHER.SYS</span><span class="stripes"></span><span class="r" id="wxPlace"></span></div>
+    <div class="bd">
+      <div class="row">
+        <span id="wxDm" class="dm"></span>
+        <div class="kv" id="wxMeta"></div>
+      </div>
+      <hr class="hr">
+      <div class="row"><span class="m">Regen 2u</span><span id="wxRain" class="rain"></span><span id="wxRainTxt"></span></div>
+      <div id="wxHours" class="hours"></div>
+      <hr class="hr">
+      <span class="m">Wat trek je aan</span>
+      <div id="wear" class="wear"></div>
+    </div>
   </button>
 
   <div id="status"></div>
@@ -150,13 +218,12 @@
   "use strict";
   var TODO = "https://api.todoist.com/api/v1";
   var DEFAULT_TASKS = "https://flimhaus.github.io/Todoist/";
-  var DAYS = ["Zo", "Ma", "Di", "Wo", "Do", "Vr", "Za"];
-  var MONTHS = ["Januari", "Februari", "Maart", "April", "Mei", "Juni", "Juli", "Augustus", "September", "Oktober", "November", "December"];
+  var DAYS = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"];
+  var MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 
   function el(id) { return document.getElementById(id); }
   function txt(n, t) { n.innerHTML = ""; n.appendChild(document.createTextNode(t)); }
   function mk(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.appendChild(document.createTextNode(t)); return e; }
-  // same storage keys/format as the Tasks app → token and theme are shared
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function read(k) { try { var v = localStorage.getItem(k); if (!v) return null; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return null; } }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -176,36 +243,64 @@
     x.send();
   }
 
-  // ---------- theme (shared with Tasks: "dark" or anything else = light) ----------
+  // ---------- dot-matrix font (5x7, own design) ----------
+  var GLYPHS = {
+    "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+    "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+    "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+    "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+    "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+    "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+    "6": ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
+    "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+    "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+    "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+    ":": ["0", "0", "1", "0", "1", "0", "0"],
+    "-": ["000", "000", "000", "111", "000", "000", "000"],
+    "°": ["010", "101", "010", "000", "000", "000", "000"],
+    "?": ["01110", "10001", "00001", "00110", "00100", "00000", "00100"]
+  };
+  function dotMatrix(node, s) {
+    var cols = [];
+    for (var i = 0; i < s.length; i++) {
+      var g = GLYPHS[s.charAt(i)] || GLYPHS["?"];
+      for (var c = 0; c < g[0].length; c++) cols.push(g.map(function (r) { return r.charAt(c) === "1"; }));
+      if (i < s.length - 1) cols.push([0, 0, 0, 0, 0, 0, 0].map(function () { return false; }));
+    }
+    node.innerHTML = "";
+    node.style.gridTemplateColumns = "repeat(" + cols.length + ", var(--d, 4px))";
+    for (var r = 0; r < 7; r++) for (var k = 0; k < cols.length; k++) node.appendChild(mk("b", cols[k][r] ? "on" : ""));
+  }
+
+  // ---------- theme (shared with Tasks) ----------
   function applyTheme() {
     var dark = read("tl_theme") === "dark";
     document.body.className = dark ? "dark" : "";
-    txt(el("miTheme"), "Theme: " + (dark ? "Dark" : "Light"));
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0c0c0c" : "#efede8");
+    txt(el("miThemeTxt"), "Thema: " + (dark ? "donker" : "licht"));
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0e0e0d" : "#f3eee2");
   }
 
-  // ---------- clock + date ----------
+  // ---------- clock + calendar ----------
   function isoWeek(d) {
     var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
     var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
     return Math.ceil(((t - y0) / 86400000 + 1) / 7);
   }
-  var lastDay = -1;
+  var lastMin = -1, lastDay = -1;
   function tick() {
     var d = new Date();
-    txt(el("clock"), DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "  " + pad(d.getHours()) + ":" + pad(d.getMinutes()));
+    if (d.getMinutes() !== lastMin) { lastMin = d.getMinutes(); dotMatrix(el("clockDm"), pad(d.getHours()) + ":" + pad(d.getMinutes())); }
     if (d.getDate() === lastDay) return;
     lastDay = d.getDate();
-    txt(el("dayBig"), pad(d.getDate()));
-    txt(el("monName"), MONTHS[d.getMonth()]);
-    txt(el("yearTxt"), String(d.getFullYear()));
-    txt(el("wdTxt"), DAYS[d.getDay()]);
-    txt(el("weekNo"), "Week " + pad(isoWeek(d)));
+    txt(el("dayTxt"), DAYS[d.getDay()]);
+    txt(el("dateTxt"), pad(d.getDate()) + " " + MON[d.getMonth()]);
+    txt(el("weekNo"), "WK" + pad(isoWeek(d)));
+    txt(el("topTxt"), "DASH.SYS · " + DAYS[d.getDay()].slice(0, 2) + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1));
     var cal = el("cal"); cal.innerHTML = "";
     var todayCol = (d.getDay() + 6) % 7;
     ["M", "D", "W", "D", "V", "Z", "Z"].forEach(function (h, i) { cal.appendChild(mk("span", "h" + (i === todayCol ? " t" : ""), h)); });
-    var first = new Date(d.getFullYear(), d.getMonth(), 1), lead = (first.getDay() + 6) % 7;
+    var lead = (new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 6) % 7;
     var days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     var total = Math.ceil((lead + days) / 7) * 7;
     for (var i = 0; i < total; i++) {
@@ -218,17 +313,21 @@
   // ---------- tasks ----------
   function tasksLink() { return read("db_tasks_url") || DEFAULT_TASKS; }
   function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function setMeta(lines) {
+    var m = el("taskMeta"); m.innerHTML = "";
+    lines.forEach(function (l) { m.appendChild(mk("div", l[1] || "", l[0])); });
+  }
   function loadTasks() {
     el("tasksCard").href = tasksLink();
     var token = read("tl_token");
-    if (!token) { txt(el("taskBig"), "000"); setMeta(["No token", "Settings ▾ > Todoist token"]); return; }
+    if (!token) { dotMatrix(el("taskDm"), "---"); setMeta([["Geen token"], ["Menu > 5", "m"]]); return; }
     var all = [];
     (function page(cursor) {
       get(TODO + "/tasks/filter?query=" + encodeURIComponent("today | overdue") + "&limit=200" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
         { "Authorization": "Bearer " + token }, function (err, res) {
           if (err) {
             var c = read("db_task_cache");
-            if (c) showTasks(c, true); else { txt(el("taskBig"), "---"); setMeta([err === "auth" ? "Token rejected" : "Offline"]); }
+            if (c) showTasks(c, true); else { dotMatrix(el("taskDm"), "---"); setMeta([[err === "auth" ? "Token fout" : "Offline", "acc"]]); }
             return;
           }
           all = all.concat((res && res.results) || []);
@@ -239,68 +338,87 @@
         });
     })(null);
   }
-  function setMeta(lines, accIndex) {
-    var m = el("taskMeta"); m.innerHTML = "";
-    lines.forEach(function (l, i) { var s = mk("span", i === accIndex ? "acc" : (i ? "m" : ""), l); s.style.display = "block"; m.appendChild(s); });
-  }
   function showTasks(list, cached) {
     var t0 = today(), late = list.filter(function (t) { return t.d && t.d < t0; }).length;
-    txt(el("taskBig"), pad3(list.length));
-    var lines = [list.length === 1 ? "Task to do" : list.length ? "Tasks to do" : "All done"];
-    if (late) lines.push(late + " overdue");
-    if (cached) lines.push("Saved copy");
-    setMeta(lines, late ? 1 : -1);
+    dotMatrix(el("taskDm"), pad3(list.length));
+    var lines = [[list.length ? (list.length === 1 ? "taak vandaag" : "taken vandaag") : "Alles klaar"]];
+    if (late) lines.push([late + " te laat", "acc"]);
+    lines.push([cached ? "opgeslagen" : "todoist", "m"]);
+    setMeta(lines);
     var ul = el("taskPeek"); ul.innerHTML = "";
+    if (!list.length) { ul.appendChild(mk("li", "m", "Niets meer te doen :)")); return; }
     list.slice().sort(function (a, b) { return (b.p - a.p) || ((a.d || "") < (b.d || "") ? -1 : 1); })
-      .slice(0, 4).forEach(function (t) { ul.appendChild(mk("li", "", t.c)); });
-    if (list.length > 4) ul.appendChild(mk("li", "m", "+" + (list.length - 4) + " more"));
+      .slice(0, 3).forEach(function (t) {
+        var li = mk("li"); li.appendChild(mk("i", "box" + (t.d && t.d < t0 ? " late" : ""))); li.appendChild(mk("span", "", t.c)); ul.appendChild(li);
+      });
+    if (list.length > 3) ul.appendChild(mk("li", "m", "+ " + (list.length - 3) + " meer"));
   }
 
   // ---------- weather (Open-Meteo, free, no key) ----------
   function wxWord(code) {
-    if (code === 0) return "Clear";
-    if (code === 1) return "Mostly clear";
-    if (code === 2) return "Partly cloudy";
-    if (code === 3) return "Cloudy";
-    if (code === 45 || code === 48) return "Fog";
-    if (code >= 51 && code <= 57) return "Drizzle";
-    if (code >= 61 && code <= 67) return "Rain";
-    if (code >= 71 && code <= 77) return "Snow";
-    if (code >= 80 && code <= 82) return "Showers";
-    if (code === 85 || code === 86) return "Snow showers";
-    if (code >= 95) return "Storm";
+    if (code === 0) return "Helder";
+    if (code === 1) return "Vrij helder";
+    if (code === 2) return "Half bewolkt";
+    if (code === 3) return "Bewolkt";
+    if (code === 45 || code === 48) return "Mist";
+    if (code >= 51 && code <= 57) return "Motregen";
+    if (code >= 61 && code <= 67) return "Regen";
+    if (code >= 71 && code <= 77) return "Sneeuw";
+    if (code >= 80 && code <= 82) return "Buien";
+    if (code === 85 || code === 86) return "Sneeuwbuien";
+    if (code >= 95) return "Onweer";
     return "—";
-  }
-  function wxShort(code) {
-    if (code <= 1) return "Clr"; if (code === 2) return "Pcl"; if (code === 3) return "Cld";
-    if (code === 45 || code === 48) return "Fog"; if (code >= 71 && code <= 77 || code === 85 || code === 86) return "Snw";
-    if (code >= 95) return "Stm"; return "Rn";
   }
   function place() { return read("db_place") || { name: "Amsterdam", lat: 52.37, lon: 4.89 }; }
   function loadWeather() {
     var p = place();
-    txt(el("wxPlace"), p.name);
+    txt(el("wxPlace"), p.name.toUpperCase().slice(0, 12));
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon +
-      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
-      "&hourly=temperature_2m,weather_code,precipitation_probability" +
-      "&daily=temperature_2m_max,temperature_2m_min" +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day" +
+      "&hourly=temperature_2m,weather_code,precipitation_probability,apparent_temperature" +
+      "&daily=temperature_2m_max,temperature_2m_min,uv_index_max" +
       "&minutely_15=precipitation&forecast_minutely_15=12&timezone=auto&forecast_days=2";
     get(url, {}, function (err, d) {
       if (err || !d || !d.current) { var c = read("db_wx_cache"); if (c) showWeather(c, true); return; }
       store("db_wx_cache", d); showWeather(d, false);
     });
   }
-  function li(ul, t, cls) { ul.appendChild(mk("li", cls || "", t)); }
+
+  // What to wear: based on the coldest "feels like" in the next 10 hours, wind and rain
+  function wearAdvice(d) {
+    var c = d.current, h = d.hourly, now = Date.now();
+    var feels = c.apparent_temperature, minFeels = feels, maxFeels = feels, rainP = 0, n = 0;
+    if (h && h.time) for (var i = 0; i < h.time.length && n < 10; i++) {
+      if (new Date(h.time[i]).getTime() < now - 3600000) continue;
+      n++;
+      var f = h.apparent_temperature ? h.apparent_temperature[i] : h.temperature_2m[i];
+      if (f < minFeels) minFeels = f; if (f > maxFeels) maxFeels = f;
+      if (h.precipitation_probability && h.precipitation_probability[i] > rainP) rainP = h.precipitation_probability[i];
+    }
+    var t = Math.min(feels, (feels + minFeels) / 2), wind = c.wind_speed_10m || 0, out = [];
+    if (maxFeels >= 22 && t >= 18) { out.push(["Korte broek", 1]); out.push(["T-shirt", 0]); }
+    else if (t >= 16) { out.push(["T-shirt", 1]); out.push(["Zomerjas", 0]); }
+    else if (t >= 11) { out.push(["Trui", 1]); out.push(["Zomerjas", 1]); }
+    else if (t >= 5) { out.push(["Trui", 1]); out.push(["Winterjas", 1]); }
+    else { out.push(["Winterjas", 1]); out.push(["Trui", 0]); out.push(["Sjaal", 1]); }
+    if (t < 5 || (t < 9 && wind >= 30)) { if (!out.some(function (x) { return x[0] === "Sjaal"; })) out.push(["Sjaal", 0]); }
+    if (t <= 1) { out.push(["Muts", 0]); out.push(["Handschoenen", 0]); }
+    var rainingSoon = rainP >= 50 || (c.weather_code >= 51 && c.weather_code <= 82);
+    if (rainingSoon) out.push([wind >= 40 ? "Regenjas" : "Paraplu", 1]);
+    if (d.daily && d.daily.uv_index_max && d.daily.uv_index_max[0] >= 5 && c.weather_code <= 2) out.push(["Zonnebril", 0]);
+    return out;
+  }
+
   function showWeather(d, cached) {
     var c = d.current, t = Math.round(c.temperature_2m);
-    txt(el("wxTemp"), (t < 0 ? "-" : "") + pad(Math.abs(t)) + "°");
+    dotMatrix(el("wxDm"), (t < 0 ? "-" : "") + pad(Math.abs(t)) + "°");
     var meta = el("wxMeta"); meta.innerHTML = "";
-    li(meta, wxWord(c.weather_code));
-    li(meta, "Feels " + Math.round(c.apparent_temperature) + "°", "m");
-    if (d.daily) li(meta, "L " + Math.round(d.daily.temperature_2m_min[0]) + "° / H " + Math.round(d.daily.temperature_2m_max[0]) + "°", "m");
-    li(meta, "Wind " + Math.round(c.wind_speed_10m) + " km/h", "m");
-    if (cached) li(meta, "Saved copy", "m");
+    meta.appendChild(mk("div", "", wxWord(c.weather_code)));
+    meta.appendChild(mk("div", "m", "Voelt " + Math.round(c.apparent_temperature) + "°"));
+    if (d.daily) meta.appendChild(mk("div", "m", Math.round(d.daily.temperature_2m_min[0]) + "° / " + Math.round(d.daily.temperature_2m_max[0]) + "°"));
+    meta.appendChild(mk("div", "m", "Wind " + Math.round(c.wind_speed_10m) + (cached ? " · opgesl." : "")));
 
+    // rain next 2 hours, 15-minute dots
     var m = d.minutely_15, now = Date.now(), vals = [], times = [];
     if (m && m.time) for (var i = 0; i < m.time.length && vals.length < 8; i++) {
       if (new Date(m.time[i]).getTime() + 15 * 60000 < now) continue;
@@ -308,46 +426,49 @@
     }
     var first = -1; for (var j = 0; j < vals.length; j++) if (vals[j] > 0.02) { first = j; break; }
     var bars = el("wxRain"); bars.innerHTML = "";
-    vals.forEach(function (v, k) { bars.appendChild(mk("span", v > 0.02 ? "w" + (k === first ? " first" : "") : "")); });
-    var rt = el("wxRainTxt"); rt.innerHTML = "";
-    li(rt, "Next 2 h", "m");
-    if (!vals.length) li(rt, "—");
-    else if (first < 0) li(rt, "Dry");
-    else if (first === 0) li(rt, "Raining now", "acc");
-    else li(rt, "Rain " + times[first].slice(11, 16), "acc");
+    vals.forEach(function (v, k) { bars.appendChild(mk("b", v > 0.02 ? "w" + (k === first ? " first" : "") : "")); });
+    var rt = el("wxRainTxt");
+    if (!vals.length) { txt(rt, "—"); rt.className = "m"; }
+    else if (first < 0) { txt(rt, "Droog"); rt.className = ""; }
+    else if (first === 0) { txt(rt, "Nu regen"); rt.className = "acc"; }
+    else { txt(rt, times[first].slice(11, 16)); rt.className = "acc"; }
 
     var h = d.hourly, row = el("wxHours"); row.innerHTML = "";
     if (h && h.time) {
       var shown = 0;
       for (var k = 0; k < h.time.length && shown < 5; k++) {
         if (new Date(h.time[k]).getTime() < now) continue;
-        var cell = mk("span", "cell");
-        cell.appendChild(mk("span", "m", h.time[k].slice(11, 13) + ":00"));
-        cell.appendChild(mk("b", "", Math.round(h.temperature_2m[k]) + "°"));
+        var cell = mk("div");
+        cell.appendChild(mk("span", "m", h.time[k].slice(11, 13) + "u"));
+        cell.appendChild(mk("strong", "", Math.round(h.temperature_2m[k]) + "°"));
         var pr = h.precipitation_probability ? h.precipitation_probability[k] : 0;
-        cell.appendChild(mk("span", pr >= 50 ? "" : "m", pr >= 30 ? pr + "%" : wxShort(h.weather_code[k])));
+        cell.appendChild(mk("span", pr >= 50 ? "" : "m", pr + "%"));
         row.appendChild(cell); shown++;
       }
     }
+    var wear = el("wear"); wear.innerHTML = "";
+    wearAdvice(d).forEach(function (w) { wear.appendChild(mk("span", "tag" + (w[1] ? " k" : ""), w[0])); });
   }
 
-  // ---------- settings dropdown ----------
+  // ---------- menu ----------
+  var MENU = ["miRefresh", "miTheme", "miPlace", "miLink", "miToken"];
   function menuOpen() { return el("menu").className.indexOf("hide") < 0; }
-  function openMenu() { el("menu").className = ""; el("setBtn").className = "open"; el("miRefresh").focus(); }
-  function closeMenu(back) { el("menu").className = "hide"; el("setBtn").className = ""; if (back) el("setBtn").focus(); }
-  el("setBtn").onclick = function () { if (menuOpen()) closeMenu(true); else openMenu(); };
+  function openMenu() { el("menu").className = ""; el("menuBtn").className = "open"; el("miRefresh").focus(); }
+  function closeMenu(back) { el("menu").className = "hide"; el("menuBtn").className = ""; if (back) el("menuBtn").focus(); }
+  el("menuBtn").onclick = function () { if (menuOpen()) closeMenu(true); else openMenu(); };
   document.addEventListener("click", function (e) {
     if (!menuOpen()) return;
-    var n = e.target; while (n) { if (n === el("menu") || n === el("setBtn")) return; n = n.parentNode; }
+    var n = e.target; while (n) { if (n === el("menu") || n === el("menuBtn")) return; n = n.parentNode; }
     closeMenu(false);
   });
+  var PANELS = ["cityPanel", "tokenPanel", "linkPanel"];
   function showPanel(id) {
     closeMenu(false);
-    ["cityPanel", "tokenPanel", "linkPanel"].forEach(function (p) { el(p).className = p === id ? "panel" : "panel hide"; });
+    PANELS.forEach(function (p) { el(p).className = p === id ? "win panel" : "win panel hide"; });
     window.scrollTo(0, 0);
     var i = el(id).querySelector("input"); if (i) i.focus();
   }
-  function hidePanels() { ["cityPanel", "tokenPanel", "linkPanel"].forEach(function (p) { el(p).className = "panel hide"; }); }
+  function hidePanels() { PANELS.forEach(function (p) { el(p).className = "win panel hide"; }); }
   el("miRefresh").onclick = function () { closeMenu(true); refreshAll(); };
   el("miTheme").onclick = function () { store("tl_theme", read("tl_theme") === "dark" ? "basic" : "dark"); applyTheme(); };
   el("miPlace").onclick = function () { showPanel("cityPanel"); };
@@ -359,9 +480,9 @@
     var box = el("cityResults"); box.innerHTML = "";
     get("https://geocoding-api.open-meteo.com/v1/search?count=5&language=nl&name=" + encodeURIComponent(q), {}, function (err, d) {
       var res = (d && d.results) || [];
-      if (err || !res.length) { var nb = mk("button", "", "Nothing found"); nb.type = "button"; box.appendChild(nb); return; }
+      if (err || !res.length) { var nb = mk("button", "pbtn", "Niets gevonden"); nb.type = "button"; box.appendChild(nb); return; }
       res.forEach(function (r) {
-        var b = mk("button", "", r.name + (r.admin1 ? ", " + r.admin1 : "") + (r.country_code ? " · " + r.country_code : ""));
+        var b = mk("button", "pbtn", "> " + r.name + (r.admin1 ? ", " + r.admin1 : "") + (r.country_code ? " · " + r.country_code : ""));
         b.type = "button";
         b.onclick = function () {
           store("db_place", { name: r.name, lat: r.latitude, lon: r.longitude });
@@ -385,42 +506,47 @@
 
   // ---------- refresh ----------
   function refreshAll() {
-    status("Updating…"); loadTasks(); loadWeather();
-    setTimeout(function () { var d = new Date(); status("Updated " + pad(d.getHours()) + ":" + pad(d.getMinutes())); }, 900);
+    status("Laden…"); loadTasks(); loadWeather();
+    setTimeout(function () { var d = new Date(); status("Bijgewerkt " + pad(d.getHours()) + ":" + pad(d.getMinutes())); }, 900);
   }
   el("wxCard").onclick = loadWeather;
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { tick(); refreshAll(); } });
-  setInterval(tick, 15000);
+  setInterval(tick, 5000);
   setInterval(refreshAll, 10 * 60000);
 
-  // ---------- keypad: up/down one item at a time ----------
+  // ---------- keys: up/down one item, number keys in the menu, # / * opens the menu ----------
   function navList() {
-    var l = [], q = menuOpen()
-      ? "#setBtn, #menu .mi"
-      : "#setBtn, .panel:not(.hide) input, .panel:not(.hide) button, a.sec, button.sec";
+    var l = [], q = menuOpen() ? "#menuBtn, #menu .mi" : "#menuBtn, .panel:not(.hide) input, .panel:not(.hide) .pbtn, #tasksCard, #wxCard";
     var all = document.querySelectorAll(q);
-    for (var i = 0; i < all.length; i++) if (all[i].offsetParent !== null || all[i].id === "setBtn") l.push(all[i]);
+    for (var i = 0; i < all.length; i++) if (all[i].offsetParent !== null || all[i].id === "menuBtn") l.push(all[i]);
     return l;
   }
   var navTarget = null, navTimer = null, navLast = 0;
   document.addEventListener("keydown", function (e) {
-    var c = e.keyCode;
-    if ((c === 27 || e.key === "Escape") && menuOpen()) { closeMenu(true); return; }
-    var up = e.key === "ArrowUp" || c === 38, down = e.key === "ArrowDown" || c === 40;
+    var c = e.keyCode, k = e.key, typing = document.activeElement && document.activeElement.tagName === "INPUT";
+    if (!typing) {
+      if (k === "#" || k === "*") { e.preventDefault(); if (menuOpen()) closeMenu(true); else openMenu(); return; }
+      if (menuOpen()) {
+        if (k === "0" || k === "Escape" || c === 27) { e.preventDefault(); closeMenu(true); return; }
+        var num = parseInt(k, 10);
+        if (num >= 1 && num <= MENU.length) { e.preventDefault(); el(MENU[num - 1]).focus(); el(MENU[num - 1]).click(); return; }
+      }
+    }
+    var up = k === "ArrowUp" || c === 38, down = k === "ArrowDown" || c === 40;
     if (!up && !down) return;
     var now = Date.now(); if (now - navLast < 60) { e.preventDefault(); return; } navLast = now;
     var list = navList(); if (!list.length) return;
     var from = navTarget || document.activeElement, i = list.indexOf(from);
     var next = i < 0 ? list[0] : list[Math.max(0, Math.min(list.length - 1, i + (up ? -1 : 1)))];
-    if (from && from.tagName !== "INPUT") e.preventDefault();
+    if (!typing) e.preventDefault();
     navTarget = next; clearTimeout(navTimer);
     navTimer = setTimeout(function () {
       if (document.activeElement !== navTarget) navTarget.focus();
       if (!menuOpen()) {
         var r = navTarget.getBoundingClientRect(), top = el("top").offsetHeight + 4;
         if (r.top < top) window.scrollBy(0, r.top - top - 6);
-        else if (r.bottom > window.innerHeight) window.scrollBy(0, Math.min(r.top - top - 6, r.bottom - window.innerHeight + 6));
-        if (navTarget === el("setBtn")) window.scrollTo(0, 0);
+        else if (r.bottom > window.innerHeight) window.scrollBy(0, Math.min(r.top - top - 6, r.bottom - window.innerHeight + 8));
+        if (navTarget === el("menuBtn")) window.scrollTo(0, 0);
       }
       navTarget = null;
     }, 40);
