@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#db4c3f">
+<title>Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: -apple-system, Roboto, "Segoe UI", sans-serif; font-size: 16px; color: #202020; background: #f4f4f4; }
+  button, input { font-family: inherit; font-size: 16px; }
+  #top { position: sticky; top: 0; z-index: 5; background: #db4c3f; color: #fff; padding: 8px 12px 10px; }
+  #day { font-size: 13px; opacity: .9; }
+  #clock { font-size: 30px; font-weight: bold; line-height: 1.1; }
+  main { padding: 8px; }
+
+  .card { display: block; width: 100%; text-align: left; background: #fff; border: 0; border-radius: 10px; padding: 12px; margin: 0 0 8px; color: #202020; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .card:focus { outline: 3px solid #db4c3f; outline-offset: -3px; background: #fff7f6; }
+  .lbl { font-size: 12px; font-weight: bold; color: #808080; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; display: block; }
+  .big { font-size: 38px; font-weight: bold; line-height: 1; }
+  .unit { font-size: 15px; font-weight: normal; color: #555; margin-left: 4px; }
+  .sub { font-size: 13px; color: #666; margin-top: 4px; display: block; }
+  .late { color: #d1453b; font-weight: bold; }
+  .ok { color: #058527; font-weight: bold; }
+  .peek { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .peek li { padding: 3px 0; border-top: 1px solid #f0f0f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .go { float: right; font-size: 20px; color: #db4c3f; }
+
+  .wx { display: flex; align-items: center; }
+  .wx .sym { font-size: 40px; width: 52px; text-align: center; margin-right: 8px; }
+  .hours { display: flex; margin-top: 10px; border-top: 1px solid #f0f0f0; padding-top: 8px; }
+  .hours div { flex: 1; text-align: center; font-size: 12px; color: #666; }
+  .hours b { display: block; font-size: 18px; color: #202020; font-weight: normal; margin: 2px 0; }
+  .rain { display: flex; align-items: flex-end; height: 34px; gap: 3px; margin-top: 8px; }
+  .rain span { flex: 1; background: #4a90d9; border-radius: 2px 2px 0 0; min-height: 2px; }
+  .rain span.dry { background: #ddd; }
+  .rainlbl { display: flex; justify-content: space-between; font-size: 11px; color: #999; margin-top: 2px; }
+
+  .foot { padding: 6px 4px 20px; }
+  .foot button { display: block; background: none; border: 0; color: #999; font-size: 12px; text-decoration: underline; padding: 4px 0; text-align: left; }
+  .foot button:focus { color: #db4c3f; outline: none; }
+  #status { font-size: 12px; color: #999; padding: 0 4px; }
+  #status.err { color: #b00020; }
+
+  .panel { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+  .panel input { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; margin: 6px 0; }
+  .panel button { width: 100%; padding: 10px; margin-top: 4px; border: 0; border-radius: 6px; background: #eee; text-align: left; }
+  .panel button.primary { background: #db4c3f; color: #fff; text-align: center; }
+  .panel button:focus { outline: 3px solid #db4c3f; }
+  .panel p { margin: 0 0 4px; font-size: 13px; color: #666; }
+  .hide { display: none !important; }
+
+  /* Dark (same setting as the Tasks app) */
+  body.dark { background: #121212; color: #e6e6e6; }
+  .dark #top { background: #1f1f1f; color: #ff8a7a; border-bottom: 1px solid #2c2c2c; }
+  .dark .card, .dark .panel { background: #1c1c1c; color: #e6e6e6; box-shadow: none; }
+  .dark .card:focus { background: #2a1f1e; outline-color: #ff6f61; }
+  .dark .sub, .dark .hours div, .dark .unit, .dark .panel p { color: #9a9a9a; }
+  .dark .hours b { color: #e6e6e6; }
+  .dark .peek li, .dark .hours { border-color: #2a2a2a; }
+  .dark .rain span.dry { background: #333; }
+  .dark .panel input { background: #242424; color: #eee; border-color: #444; }
+  .dark .panel button { background: #2a2a2a; color: #eee; }
+  .dark .panel button.primary { background: #ff6f61; color: #fff; }
+  .dark .go { color: #ff8a7a; }
+</style>
+</head>
+<body>
+<div id="top">
+  <div id="day"></div>
+  <div id="clock"></div>
+</div>
+
+<main>
+  <a id="tasksCard" class="card" href="#">
+    <span class="go">&rsaquo;</span>
+    <span class="lbl">Tasks today</span>
+    <span id="taskBig" class="big">&ndash;</span>
+    <span id="taskSub" class="sub">Loading&hellip;</span>
+    <ul id="taskPeek" class="peek"></ul>
+  </a>
+
+  <button id="wxCard" class="card" type="button">
+    <span class="lbl" id="wxPlace">Weather</span>
+    <span class="wx"><span id="wxSym" class="sym"></span><span><span id="wxTemp" class="big">&ndash;</span><span id="wxDesc" class="sub"></span></span></span>
+    <span id="wxRainTxt" class="sub"></span>
+    <span id="wxRain" class="rain"></span>
+    <span class="rainlbl"><span>now</span><span>+1h</span><span>+2h</span></span>
+    <span id="wxHours" class="hours"></span>
+  </button>
+
+  <div id="cityPanel" class="panel hide">
+    <p>Search for your town or city</p>
+    <input id="cityInput" type="text" placeholder="e.g. Amsterdam" autocomplete="off">
+    <button id="citySearch" class="primary" type="button">Search</button>
+    <div id="cityResults"></div>
+  </div>
+
+  <div id="tokenPanel" class="panel hide">
+    <p>Paste your Todoist API token (todoist.com &rarr; Settings &rarr; Integrations &rarr; Developer). If your Tasks app is on the same GitHub address, this is filled in for you.</p>
+    <input id="tokInput" type="password" autocomplete="off" placeholder="API token">
+    <button id="tokSave" class="primary" type="button">Save</button>
+  </div>
+
+  <div id="linkPanel" class="panel hide">
+    <p>Address of your Tasks website</p>
+    <input id="linkInput" type="text" autocomplete="off" placeholder="https://yourname.github.io/tasks/">
+    <button id="linkSave" class="primary" type="button">Save</button>
+  </div>
+
+  <div id="status"></div>
+  <div class="foot">
+    <button id="refreshBtn" type="button">Refresh</button>
+    <button id="cityBtn" type="button">Change place</button>
+    <button id="linkBtn" type="button">Tasks link</button>
+    <button id="themeBtn" type="button">Theme</button>
+    <button id="tokenBtn" type="button">Todoist token</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var TODO = "https://api.todoist.com/api/v1";
+  var NL_DAYS = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"];
+  var NL_MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+
+  function el(id) { return document.getElementById(id); }
+  function txt(n, t) { n.innerHTML = ""; n.appendChild(document.createTextNode(t)); }
+  function mk(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.appendChild(document.createTextNode(t)); return e; }
+  // Same storage format and keys as the Tasks app, so the token and theme are shared
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function read(k) { try { var v = localStorage.getItem(k); if (!v) return null; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return null; } }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function status(t, bad) { txt(el("status"), t || ""); el("status").className = bad ? "err" : ""; }
+  function get(url, headers, done) {
+    var x = new XMLHttpRequest(); x.open("GET", url, true);
+    for (var h in headers) if (headers.hasOwnProperty(h)) x.setRequestHeader(h, headers[h]);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status === 0) return done("offline");
+      if (x.status === 401 || x.status === 403) return done("auth");
+      if (x.status < 200 || x.status >= 300) return done("error " + x.status);
+      var d = null; try { d = JSON.parse(x.responseText); } catch (e) {}
+      done(null, d);
+    };
+    x.send();
+  }
+
+  // ---------- theme (shared with Tasks) ----------
+  function applyTheme() {
+    var dark = read("tl_theme") === "dark";
+    document.body.className = dark ? "dark" : "";
+    txt(el("themeBtn"), "Theme: " + (dark ? "Dark" : "Basic"));
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#1f1f1f" : "#db4c3f");
+  }
+  el("themeBtn").onclick = function () { store("tl_theme", read("tl_theme") === "dark" ? "basic" : "dark"); applyTheme(); };
+
+  // ---------- clock ----------
+  function tick() {
+    var d = new Date();
+    txt(el("day"), NL_DAYS[d.getDay()] + " " + d.getDate() + " " + NL_MONTHS[d.getMonth()]);
+    txt(el("clock"), pad(d.getHours()) + ":" + pad(d.getMinutes()));
+  }
+
+  // ---------- tasks ----------
+  function tasksLink() {
+    var saved = read("db_tasks_url"); if (saved) return saved;
+    var m = location.pathname.match(/^\/[^\/]+\//);   // e.g. /dashboard/ -> /tasks/
+    return m ? location.protocol + "//" + location.host + "/tasks/" : "../tasks/";
+  }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function loadTasks() {
+    el("tasksCard").href = tasksLink();
+    var token = read("tl_token");
+    if (!token) { txt(el("taskBig"), "?"); txt(el("taskSub"), "Add your Todoist token below (Todoist token)"); return; }
+    var all = [];
+    (function page(cursor) {
+      get(TODO + "/tasks/filter?query=" + encodeURIComponent("today | overdue") + "&limit=200" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
+        { "Authorization": "Bearer " + token }, function (err, res) {
+          if (err) {
+            var c = read("db_task_cache");
+            if (c) showTasks(c, true);
+            else { txt(el("taskBig"), "?"); txt(el("taskSub"), err === "auth" ? "Token not accepted" : "Can't reach Todoist"); }
+            return;
+          }
+          all = all.concat((res && res.results) || []);
+          if (res && res.next_cursor) return page(res.next_cursor);
+          var t0 = today();
+          var simple = all.map(function (t) { return { c: t.content, d: t.due ? t.due.date.slice(0, 10) : null, p: t.priority }; });
+          store("db_task_cache", simple);
+          showTasks(simple, false);
+        });
+    })(null);
+  }
+  function showTasks(list, cached) {
+    var t0 = today();
+    var late = list.filter(function (t) { return t.d && t.d < t0; }).length;
+    var n = list.length;
+    txt(el("taskBig"), String(n));
+    var sub = el("taskSub"); sub.innerHTML = "";
+    if (!n) sub.appendChild(mk("span", "ok", "All done for today"));
+    else {
+      sub.appendChild(document.createTextNode(n === 1 ? "task to do" : "tasks to do"));
+      if (late) { sub.appendChild(document.createTextNode(" · ")); sub.appendChild(mk("span", "late", late + " overdue")); }
+    }
+    if (cached) sub.appendChild(document.createTextNode(" (saved)"));
+    var ul = el("taskPeek"); ul.innerHTML = "";
+    list.slice().sort(function (a, b) { return (b.p - a.p) || ((a.d || "") < (b.d || "") ? -1 : 1); })
+      .slice(0, 3).forEach(function (t) { ul.appendChild(mk("li", "", "○ " + t.c)); });
+  }
+
+  // ---------- weather (Open-Meteo, free, no key) ----------
+  function wxInfo(code, day) {
+    if (code === 0) return [day ? "☀️" : "🌙", "Clear"];
+    if (code === 1) return [day ? "🌤️" : "🌙", "Mostly clear"];
+    if (code === 2) return ["⛅", "Partly cloudy"];
+    if (code === 3) return ["☁️", "Cloudy"];
+    if (code === 45 || code === 48) return ["🌫️", "Fog"];
+    if (code >= 51 && code <= 57) return ["🌦️", "Drizzle"];
+    if (code >= 61 && code <= 67) return ["🌧️", "Rain"];
+    if (code >= 71 && code <= 77) return ["❄️", "Snow"];
+    if (code >= 80 && code <= 82) return ["🌦️", "Showers"];
+    if (code === 85 || code === 86) return ["🌨️", "Snow showers"];
+    if (code >= 95) return ["⛈️", "Thunderstorm"];
+    return ["☁️", ""];
+  }
+  function place() { return read("db_place") || { name: "Amsterdam", lat: 52.37, lon: 4.89 }; }
+  function loadWeather() {
+    var p = place();
+    txt(el("wxPlace"), "Weather · " + p.name);
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon +
+      "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m" +
+      "&hourly=temperature_2m,weather_code,precipitation_probability,is_day" +
+      "&daily=temperature_2m_max,temperature_2m_min" +
+      "&minutely_15=precipitation&forecast_minutely_15=12&timezone=auto&forecast_days=2";
+    get(url, {}, function (err, d) {
+      if (err || !d || !d.current) { var c = read("db_wx_cache"); if (c) showWeather(c, true); else txt(el("wxDesc"), "Weather unavailable"); return; }
+      store("db_wx_cache", d);
+      showWeather(d, false);
+    });
+  }
+  function showWeather(d, cached) {
+    var c = d.current, info = wxInfo(c.weather_code, c.is_day);
+    txt(el("wxSym"), info[0]);
+    var t = el("wxTemp"); t.innerHTML = ""; t.appendChild(document.createTextNode(Math.round(c.temperature_2m) + "°"));
+    var desc = info[1] + " · feels " + Math.round(c.apparent_temperature) + "°";
+    if (d.daily) desc += " · " + Math.round(d.daily.temperature_2m_min[0]) + "°/" + Math.round(d.daily.temperature_2m_max[0]) + "°";
+    txt(el("wxDesc"), desc + (cached ? " (saved)" : ""));
+
+    // Rain in the next 2 hours (15-minute steps)
+    var bars = el("wxRain"); bars.innerHTML = "";
+    var m = d.minutely_15, now = Date.now(), vals = [], times = [];
+    if (m && m.time) {
+      for (var i = 0; i < m.time.length && vals.length < 8; i++) {
+        var tt = new Date(m.time[i]).getTime();
+        if (tt + 15 * 60000 < now) continue;
+        vals.push(m.precipitation[i] || 0); times.push(m.time[i]);
+      }
+    }
+    var max = Math.max.apply(null, vals.concat([0.5]));
+    vals.forEach(function (v) { var s = mk("span", v > 0.02 ? "" : "dry"); s.style.height = Math.max(6, Math.round(v / max * 100)) + "%"; bars.appendChild(s); });
+    var first = -1; for (var j = 0; j < vals.length; j++) if (vals[j] > 0.02) { first = j; break; }
+    var rt = el("wxRainTxt");
+    if (!vals.length) txt(rt, "");
+    else if (first < 0) txt(rt, "☔ Dry for the next 2 hours");
+    else if (first === 0) txt(rt, "☔ Raining now");
+    else txt(rt, "☔ Rain from about " + times[first].slice(11, 16));
+
+    // Next 5 hours
+    var h = d.hourly, row = el("wxHours"); row.innerHTML = "";
+    if (h && h.time) {
+      var shown = 0;
+      for (var k = 0; k < h.time.length && shown < 5; k++) {
+        if (new Date(h.time[k]).getTime() < now) continue;
+        var cell = mk("div"), hi = wxInfo(h.weather_code[k], h.is_day ? h.is_day[k] : 1);
+        cell.appendChild(document.createTextNode(h.time[k].slice(11, 13) + "u"));
+        cell.appendChild(mk("b", "", hi[0]));
+        cell.appendChild(document.createTextNode(Math.round(h.temperature_2m[k]) + "°" + (h.precipitation_probability && h.precipitation_probability[k] >= 30 ? " " + h.precipitation_probability[k] + "%" : "")));
+        row.appendChild(cell); shown++;
+      }
+    }
+  }
+
+  // ---------- place search ----------
+  function togglePanel(id) {
+    ["cityPanel", "tokenPanel", "linkPanel"].forEach(function (p) { if (p !== id) el(p).className = "panel hide"; });
+    var open = el(id).className.indexOf("hide") >= 0;
+    el(id).className = open ? "panel" : "panel hide";
+    if (open) { var i = el(id).querySelector("input"); if (i) { i.focus(); window.scrollTo(0, el(id).offsetTop - 60); } }
+  }
+  el("cityBtn").onclick = function () { togglePanel("cityPanel"); };
+  function searchCity() {
+    var q = el("cityInput").value.replace(/^\s+|\s+$/g, ""); if (!q) return;
+    var box = el("cityResults"); txt(box, "Searching…");
+    get("https://geocoding-api.open-meteo.com/v1/search?count=5&language=nl&name=" + encodeURIComponent(q), {}, function (err, d) {
+      box.innerHTML = "";
+      var res = (d && d.results) || [];
+      if (err || !res.length) { txt(box, "Nothing found"); return; }
+      res.forEach(function (r) {
+        var b = mk("button", "", r.name + (r.admin1 ? ", " + r.admin1 : "") + (r.country_code ? " (" + r.country_code + ")" : ""));
+        b.type = "button";
+        b.onclick = function () {
+          store("db_place", { name: r.name, lat: r.latitude, lon: r.longitude });
+          el("cityPanel").className = "panel hide"; el("cityInput").value = ""; box.innerHTML = "";
+          loadWeather(); el("wxCard").focus();
+        };
+        box.appendChild(b);
+      });
+      box.firstChild.focus();
+    });
+  }
+  el("citySearch").onclick = searchCity;
+  el("cityInput").onkeydown = function (e) { if (e.keyCode === 13) searchCity(); };
+
+  // ---------- token + link ----------
+  el("tokenBtn").onclick = function () { togglePanel("tokenPanel"); };
+  el("tokSave").onclick = function () {
+    var t = el("tokInput").value.replace(/\s+/g, ""); if (!t) return;
+    store("tl_token", t); el("tokInput").value = ""; el("tokenPanel").className = "panel hide"; loadTasks(); el("tasksCard").focus();
+  };
+  el("linkBtn").onclick = function () { el("linkInput").value = tasksLink(); togglePanel("linkPanel"); };
+  el("linkSave").onclick = function () {
+    var v = el("linkInput").value.replace(/^\s+|\s+$/g, "");
+    store("db_tasks_url", v || null); el("linkPanel").className = "panel hide"; el("tasksCard").href = tasksLink(); el("tasksCard").focus();
+  };
+
+  // ---------- refresh ----------
+  function refreshAll() { status("Updating…"); loadTasks(); loadWeather(); setTimeout(function () { status("Updated " + pad(new Date().getHours()) + ":" + pad(new Date().getMinutes())); }, 900); }
+  el("refreshBtn").onclick = refreshAll;
+  el("wxCard").onclick = function () { loadWeather(); };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { tick(); refreshAll(); } });
+  setInterval(tick, 15000);
+  setInterval(refreshAll, 10 * 60000);
+
+  // ---------- keypad: up/down one item at a time ----------
+  function navList() {
+    var l = [], all = document.querySelectorAll(".card, .panel:not(.hide) input, .panel:not(.hide) button, .foot button");
+    for (var i = 0; i < all.length; i++) if (all[i].offsetParent !== null) l.push(all[i]);
+    return l;
+  }
+  var navTarget = null, navTimer = null, navLast = 0;
+  document.addEventListener("keydown", function (e) {
+    var c = e.keyCode, up = e.key === "ArrowUp" || c === 38, down = e.key === "ArrowDown" || c === 40;
+    if (!up && !down) return;
+    var now = Date.now(); if (now - navLast < 60) { e.preventDefault(); return; } navLast = now;
+    var list = navList(); if (!list.length) return;
+    var from = navTarget || document.activeElement, i = list.indexOf(from);
+    var next = i < 0 ? list[0] : list[Math.max(0, Math.min(list.length - 1, i + (up ? -1 : 1)))];
+    if (from && from.tagName !== "INPUT") e.preventDefault();
+    navTarget = next; clearTimeout(navTimer);
+    navTimer = setTimeout(function () {
+      if (document.activeElement !== navTarget) navTarget.focus();
+      var r = navTarget.getBoundingClientRect(), top = el("top").offsetHeight + 4;
+      if (r.top < top) window.scrollBy(0, r.top - top - 6);
+      else if (r.bottom > window.innerHeight) window.scrollBy(0, r.bottom - window.innerHeight + 6);
+      if (navTarget === list[0]) window.scrollTo(0, 0);
+      navTarget = null;
+    }, 40);
+  }, true);
+
+  // ---------- start ----------
+  applyTheme(); tick();
+  var wc = read("db_wx_cache"); if (wc) showWeather(wc, true);
+  var tc = read("db_task_cache"); if (tc) showTasks(tc, true);
+  refreshAll();
+  setTimeout(function () { el("tasksCard").focus(); }, 50);
+})();
+</script>
+</body>
+</html>
