@@ -3,561 +3,488 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#f3eee2">
-<title>Dashboard</title>
+<meta name="theme-color" content="#ffffff">
+<title>DASH</title>
 <style>
-  :root { --bg: #e9e3d4; --win: #f3eee2; --fg: #1c1b19; --mute: #8d877a; --off: #d9d2c1; --dmoff: rgba(28,27,25,.09); --acc: #ff5a1f; --sh: 3px; }
-  body.dark { --bg: #050505; --win: #0e0e0d; --fg: #efe9dc; --mute: #77736a; --off: #2a2926; --dmoff: rgba(239,233,220,.10); }
-  html, body { overflow-x: hidden; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background-color: var(--bg); color: var(--fg);
-    background-image: radial-gradient(var(--off) 1px, transparent 1.3px); background-size: 7px 7px;
-    font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace;
-    font-size: 11px; line-height: 1.35; letter-spacing: .02em; text-transform: uppercase;
-  }
-  button, input, a { font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
-  .wrap { max-width: 460px; margin: 0 auto; padding: 6px 11px 18px 8px; }
-
-  /* ---------- top bar ---------- */
-  #top { position: sticky; top: 0; z-index: 30; background: var(--win); border-bottom: 2px solid var(--fg); }
-  .topin { max-width: 460px; margin: 0 auto; display: flex; align-items: center; padding: 4px 8px; gap: 6px; }
-  .logo { display: flex; gap: 2px; }
-  .logo i { width: 5px; height: 5px; border-radius: 50%; background: var(--fg); display: block; }
-  .logo i:nth-child(2) { background: var(--acc); }
-  #topTxt { flex: 1; font-weight: bold; white-space: nowrap; overflow: hidden; }
-  #menuBtn { background: var(--win); border: 2px solid var(--fg); box-shadow: 2px 2px 0 var(--fg); padding: 1px 6px; cursor: pointer; font-weight: bold; }
-  #menuBtn:focus, #menuBtn.open { background: var(--fg); color: var(--win); outline: none; }
-
-  /* ---------- windows ---------- */
-  .win { display: block; width: 100%; text-align: left; background: var(--win); border: 2px solid var(--fg); box-shadow: var(--sh) var(--sh) 0 var(--fg); margin: 0 0 10px; padding: 0; text-decoration: none; cursor: pointer; }
-  .win:focus { outline: none; }
-  .tb { display: flex; align-items: center; gap: 5px; padding: 2px 5px; border-bottom: 2px solid var(--fg); font-weight: bold; }
-  .tb .dots { display: flex; gap: 2px; }
-  .tb .dots i { width: 7px; height: 7px; border: 1.5px solid var(--fg); border-radius: 50%; display: block; }
-  .tb .dots i:first-child { background: var(--fg); }
-  .tb .ttl { padding: 0 4px; background: var(--win); }
-  .tb .stripes { flex: 1; height: 7px; background: repeating-linear-gradient(180deg, var(--fg) 0 1px, transparent 1px 2.5px); }
-  .tb .r { background: var(--win); padding-left: 4px; color: var(--mute); font-weight: normal; }
-  .win:focus .tb { background: var(--fg); color: var(--win); }
-  .win:focus .tb .ttl, .win:focus .tb .r { background: var(--fg); color: var(--win); }
-  .win:focus .tb .stripes { background: repeating-linear-gradient(180deg, var(--win) 0 1px, transparent 1px 2.5px); }
-  .win:focus .tb .dots i { border-color: var(--win); }
-  .win:focus .tb .dots i:first-child { background: var(--acc); border-color: var(--acc); }
-  .bd { padding: 7px 7px 8px; }
-
-  /* ---------- dot-matrix numbers ---------- */
-  .dm { display: inline-grid; gap: 1.5px; vertical-align: bottom; }
-  .dm b { width: var(--d, 4px); height: var(--d, 4px); border-radius: 50%; background: var(--dmoff); display: block; }
-  .dm b.on { background: var(--fg); }
-  .dm.big { --d: 4.5px; }
-  .dm { flex: none; }
-  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
-  .kv { text-align: right; min-width: 0; overflow: hidden; font-size: 10px; }
-  .kv div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .m { color: var(--mute); }
-  .acc { color: var(--acc); }
-  .hr { border: 0; border-top: 1px dashed var(--fg); margin: 7px 0; }
-
-  /* clock window */
-  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 6px; }
-  .cal .h { text-align: center; font-size: 8px; color: var(--mute); }
-  .cal .h.t { color: var(--acc); font-weight: bold; }
-  .cal i { display: block; height: 7px; width: 7px; margin: 0 auto; border-radius: 50%; background: var(--off); }
-  .cal i.past { background: var(--fg); }
-  .cal i.now { background: var(--acc); box-shadow: 0 0 0 1.5px var(--win), 0 0 0 2.5px var(--acc); }
-  .cal i.out { background: none; }
-
-  /* tasks */
-  .tasks { list-style: none; margin: 0; padding: 0; }
-  .tasks li { display: flex; gap: 6px; padding: 2px 0; white-space: nowrap; overflow: hidden; }
-  .tasks li span { overflow: hidden; text-overflow: ellipsis; }
-  .box { flex: none; width: 9px; height: 9px; border: 1.5px solid var(--fg); margin-top: 2px; }
-  .box.late { border-color: var(--acc); }
-
-  /* weather */
-  .rain { display: flex; gap: 3px; align-items: center; }
-  .rain b { width: 8px; height: 8px; border-radius: 50%; background: var(--off); display: block; }
-  .rain b.w { background: var(--fg); }
-  .rain b.w.first { background: var(--acc); }
-  .hours { display: grid; grid-template-columns: repeat(5, 1fr); border: 1.5px solid var(--fg); margin-top: 7px; }
-  .hours div { text-align: center; padding: 3px 0; border-right: 1.5px solid var(--fg); font-size: 9.5px; }
-  .hours div:last-child { border-right: 0; }
-  .hours strong { display: block; font-size: 12px; }
-  .wear { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .tag { border: 1.5px solid var(--fg); padding: 1px 5px; font-weight: bold; background: var(--win); }
-  .tag.k { background: var(--fg); color: var(--win); }
-
-  /* ---------- menu ---------- */
-  #menu { position: absolute; right: 8px; top: 30px; width: 200px; z-index: 40; }
-  #menu .win { margin: 0; cursor: default; }
-  .mi { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; border-bottom: 1px dashed var(--off); padding: 6px 7px; cursor: pointer; text-align: left; }
-  .mi:last-child { border-bottom: 0; }
-  .mi svg { flex: none; width: 14px; height: 14px; shape-rendering: crispEdges; }
-  .mi svg rect { fill: var(--fg); }
-  .mi .k { margin-left: auto; border: 1.5px solid var(--fg); padding: 0 3px; font-size: 9px; }
-  .mi .lb { white-space: nowrap; }
-  .mi:focus, .mi:hover { outline: none; background: var(--fg); color: var(--win); }
-  .mi:focus svg rect, .mi:hover svg rect { fill: var(--win); }
-  .mi:focus .k, .mi:hover .k { border-color: var(--acc); color: var(--acc); }
-  .menuhint { padding: 4px 7px; border-top: 2px solid var(--fg); color: var(--mute); font-size: 9px; }
-
-  /* ---------- config panels ---------- */
-  .panel input { width: 100%; background: var(--win); color: var(--fg); border: 1.5px solid var(--fg); padding: 6px; border-radius: 0; text-transform: none; }
-  .panel input:focus { outline: none; box-shadow: inset 0 -3px 0 var(--acc); }
-  .pbtn { display: block; width: 100%; text-align: left; background: var(--win); border: 1.5px solid var(--fg); border-top: 0; padding: 5px 6px; cursor: pointer; }
-  .pbtn:focus, .pbtn:hover { outline: none; background: var(--fg); color: var(--win); }
-  #status { color: var(--mute); font-size: 9px; padding: 0 2px; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
+  button, input, a { font: inherit; color: inherit; }
+  .f { cursor: pointer; }
   .hide { display: none !important; }
+  .mono, body.t-boot, body.t-rec { font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace; }
+
+  /* ================= SWISS GRID ================= */
+  body.t-swiss { --bg: #ffffff; --fg: #111111; --mute: #7a7a7a; --acc: #ff4a1c; background: var(--bg); color: var(--fg);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; }
+  body.t-swiss.dark { --bg: #000000; --fg: #f2f2f2; --mute: #8a8a8a; }
+  .t-swiss .grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 1.5px solid var(--fg); }
+  .t-swiss .tile { display: block; text-align: left; text-decoration: none; background: var(--bg); border: 0;
+    border-bottom: 1.5px solid var(--fg); padding: 8px 9px 9px; min-height: 74px; min-width: 0; }
+  .t-swiss .tile:nth-child(odd) { border-right: 1.5px solid var(--fg); }
+  .t-swiss .tile.wide { grid-column: span 2; border-right: 0; min-height: 0; }
+  .t-swiss .lb { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  .t-swiss .v { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-swiss .v.s { font-size: 17px; letter-spacing: -.01em; margin-top: 7px; }
+  .t-swiss .sub { display: block; font-size: 11px; color: var(--mute); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-swiss .acc { color: var(--acc); }
+  .t-swiss .tile.inv { background: var(--fg); color: var(--bg); }
+  .t-swiss .tile.inv .lb, .t-swiss .tile.inv .sub { color: var(--bg); opacity: .7; }
+  .t-swiss .f:focus { outline: none; background: var(--fg); color: var(--bg); }
+  .t-swiss .f:focus .lb, .t-swiss .f:focus .sub { color: var(--bg); opacity: .75; }
+  .t-swiss .tile.inv:focus { background: var(--acc); color: #fff; }
+  .t-swiss .head { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 9px 7px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  .t-swiss .head b { font-size: 13px; letter-spacing: .02em; }
+  .t-swiss .row { display: flex; justify-content: space-between; gap: 8px; }
+  .t-swiss .row .val { color: var(--mute); text-transform: none; }
+  .t-swiss .f:focus .row .val { color: var(--bg); }
+  .t-swiss .form { padding: 9px; }
+  .t-swiss .foot { padding: 8px 9px; font-size: 10px; color: var(--mute); letter-spacing: .06em; text-transform: uppercase; }
+
+  /* ================= DASH BOOTLOADER ================= */
+  body.t-boot { --bg: #040704; --fg: #7cff8a; --dim: #3c8a47; --hi: #eaffea; --warn: #ffb000; --bad: #ff5b5b;
+    background: var(--bg); color: var(--fg); font-size: 11.5px; line-height: 1.45; }
+  .t-boot .scr { padding: 8px 9px 16px; white-space: pre-wrap; word-break: break-word; }
+  .t-boot .dim { color: var(--dim); } .t-boot .hi { color: var(--hi); } .t-boot .warn { color: var(--warn); } .t-boot .bad { color: var(--bad); }
+  .t-boot .f { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 1px 0; text-decoration: none; }
+  .t-boot .f:focus { outline: none; background: var(--fg); color: var(--bg); }
+  .t-boot .f:focus * { color: var(--bg); }
+  .t-boot .cur { display: inline-block; width: .6em; background: var(--fg); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ================= DASH RECOVERY ================= */
+  body.t-rec { --bg: #000; --fg: #d9d9d9; --dim: #6f6f6f; --title: #ff4f4f; --warn: #ffb000;
+    background: var(--bg); color: var(--fg); font-size: 12px; line-height: 1.5; }
+  .t-rec .scr { padding: 9px 9px 16px; }
+  .t-rec .title { color: var(--title); }
+  .t-rec .dim { color: var(--dim); } .t-rec .warn { color: var(--warn); }
+  .t-rec .f { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 2px 4px; white-space: pre; overflow: hidden; text-decoration: none; }
+  .t-rec .f:focus { outline: none; background: var(--fg); color: var(--bg); }
+  .t-rec .f:focus .warn, .t-rec .f:focus .dim { color: var(--bg); }
+  .t-rec .sep { color: var(--dim); white-space: pre; overflow: hidden; padding: 0 4px; }
+
+  /* boot progress bars */
+  .bar { white-space: pre; }
+
+  /* forms (all themes) */
+  .form input { width: 100%; padding: 7px; margin: 6px 0; border-radius: 0; font-size: 14px;
+    background: transparent; color: inherit; border: 1.5px solid currentColor; }
+  .form input:focus { outline: none; }
+  .t-boot .form input:focus, .t-rec .form input:focus { background: rgba(255,255,255,.06); }
+  .t-swiss .form .f { display: block; width: 100%; text-align: left; background: var(--bg); border: 1.5px solid var(--fg); border-top: 0; padding: 7px; }
+  .t-swiss .form .f:first-of-type { border-top: 1.5px solid var(--fg); }
 </style>
 </head>
-<body>
-<div id="top">
-  <div class="topin">
-    <span class="logo"><i></i><i></i><i></i></span>
-    <span id="topTxt">DASH.SYS</span>
-    <button id="menuBtn" type="button" aria-haspopup="true">&#9776; MENU</button>
-  </div>
-</div>
-
-<div id="menu" class="hide">
-  <div class="win">
-    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">MENU.CFG</span><span class="stripes"></span></div>
-    <button class="mi" id="miRefresh" type="button">
-      <svg viewBox="0 0 7 7"><rect x="1" y="1" width="4" height="1"/><rect x="5" y="0" width="1" height="3"/><rect x="4" y="2" width="1" height="1"/><rect x="0" y="2" width="1" height="4"/><rect x="1" y="5" width="4" height="1"/><rect x="5" y="4" width="1" height="1"/></svg>
-      <span class="lb">Vernieuwen</span><span class="k">1</span></button>
-    <button class="mi" id="miTheme" type="button">
-      <svg viewBox="0 0 7 7"><rect x="2" y="0" width="3" height="1"/><rect x="1" y="1" width="2" height="1"/><rect x="0" y="2" width="2" height="3"/><rect x="1" y="5" width="2" height="1"/><rect x="2" y="6" width="4" height="1"/><rect x="5" y="5" width="2" height="1"/></svg>
-      <span class="lb" id="miThemeTxt">Thema: licht</span><span class="k">2</span></button>
-    <button class="mi" id="miPlace" type="button">
-      <svg viewBox="0 0 7 7"><rect x="2" y="0" width="3" height="1"/><rect x="1" y="1" width="1" height="3"/><rect x="5" y="1" width="1" height="3"/><rect x="3" y="2" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="2"/></svg>
-      <span class="lb">Plaats</span><span class="k">3</span></button>
-    <button class="mi" id="miLink" type="button">
-      <svg viewBox="0 0 7 7"><rect x="0" y="3" width="1" height="3"/><rect x="1" y="6" width="2" height="1"/><rect x="1" y="2" width="2" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="6" y="1" width="1" height="3"/><rect x="4" y="4" width="2" height="1"/></svg>
-      <span class="lb">Takenlink</span><span class="k">4</span></button>
-    <button class="mi" id="miToken" type="button">
-      <svg viewBox="0 0 7 7"><rect x="0" y="1" width="3" height="1"/><rect x="0" y="2" width="1" height="2"/><rect x="2" y="2" width="1" height="2"/><rect x="0" y="4" width="3" height="1"/><rect x="3" y="3" width="4" height="1"/><rect x="5" y="4" width="1" height="2"/><rect x="6" y="4" width="1" height="1"/></svg>
-      <span class="lb">Todoist-token</span><span class="k">5</span></button>
-    <div class="menuhint">0 / # = SLUITEN</div>
-  </div>
-</div>
-
-<div class="wrap">
-  <!-- config panels -->
-  <div id="cityPanel" class="win panel hide" style="cursor:default">
-    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">PLACE.CFG</span><span class="stripes"></span></div>
-    <div class="bd">
-      <input id="cityInput" type="text" placeholder="Amsterdam" autocomplete="off">
-      <button id="citySearch" class="pbtn" type="button">&gt; Zoeken</button>
-      <div id="cityResults"></div>
-    </div>
-  </div>
-  <div id="tokenPanel" class="win panel hide" style="cursor:default">
-    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">TOKEN.KEY</span><span class="stripes"></span></div>
-    <div class="bd">
-      <input id="tokInput" type="password" autocomplete="off" placeholder="Todoist API token">
-      <button id="tokSave" class="pbtn" type="button">&gt; Opslaan</button>
-    </div>
-  </div>
-  <div id="linkPanel" class="win panel hide" style="cursor:default">
-    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">LINK.URL</span><span class="stripes"></span></div>
-    <div class="bd">
-      <input id="linkInput" type="text" autocomplete="off" placeholder="https://flimhaus.github.io/Todoist/">
-      <button id="linkSave" class="pbtn" type="button">&gt; Opslaan</button>
-    </div>
-  </div>
-
-  <!-- clock + calendar -->
-  <div class="win" id="clockWin" style="cursor:default">
-    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">CLOCK.EXE</span><span class="stripes"></span><span class="r" id="weekNo"></span></div>
-    <div class="bd">
-      <div class="row">
-        <span id="clockDm" class="dm big"></span>
-        <div class="kv"><div id="dayTxt"></div><div class="m" id="dateTxt"></div></div>
-      </div>
-      <div id="cal" class="cal"></div>
-    </div>
-  </div>
-
-  <!-- tasks -->
-  <a id="tasksCard" class="win" href="https://flimhaus.github.io/Todoist/">
-    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">TASKS.DAT</span><span class="stripes"></span><span class="r">OPEN &gt;</span></div>
-    <div class="bd">
-      <div class="row">
-        <span id="taskDm" class="dm"></span>
-        <div class="kv" id="taskMeta"></div>
-      </div>
-      <hr class="hr">
-      <ul id="taskPeek" class="tasks"></ul>
-    </div>
-  </a>
-
-  <!-- weather -->
-  <button id="wxCard" class="win" type="button">
-    <div class="tb"><span class="dots"><i></i><i></i></span><span class="ttl">WEATHER.SYS</span><span class="stripes"></span><span class="r" id="wxPlace"></span></div>
-    <div class="bd">
-      <div class="row">
-        <span id="wxDm" class="dm"></span>
-        <div class="kv" id="wxMeta"></div>
-      </div>
-      <hr class="hr">
-      <div class="row"><span class="m">Regen 2u</span><span id="wxRain" class="rain"></span><span id="wxRainTxt"></span></div>
-      <div id="wxHours" class="hours"></div>
-      <hr class="hr">
-      <span class="m">Wat trek je aan</span>
-      <div id="wear" class="wear"></div>
-    </div>
-  </button>
-
-  <div id="status"></div>
-</div>
+<body class="t-swiss">
+<div id="app"></div>
 
 <script>
 (function () {
   "use strict";
+  // ------------------------------------------------------------------ setup
   var TODO = "https://api.todoist.com/api/v1";
   var DEFAULT_TASKS = "https://flimhaus.github.io/Todoist/";
-  var DAYS = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"];
+  var THEMES = ["swiss", "boot", "rec"], THEME_NAME = { swiss: "Swiss grid", boot: "Bootloader", rec: "Recovery" };
+  var DAYS = ["zo", "ma", "di", "wo", "do", "vr", "za"];
+  var DAYS_L = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"];
   var MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 
   function el(id) { return document.getElementById(id); }
-  function txt(n, t) { n.innerHTML = ""; n.appendChild(document.createTextNode(t)); }
   function mk(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.appendChild(document.createTextNode(t)); return e; }
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function read(k) { try { var v = localStorage.getItem(k); if (!v) return null; try { return JSON.parse(v); } catch (e) { return v; } } catch (e) { return null; } }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function pad3(n) { return n < 10 ? "00" + n : n < 100 ? "0" + n : String(n); }
-  function status(t) { txt(el("status"), t || ""); }
   function get(url, headers, done) {
     var x = new XMLHttpRequest(); x.open("GET", url, true);
     for (var h in headers) if (headers.hasOwnProperty(h)) x.setRequestHeader(h, headers[h]);
+    x.timeout = 15000;
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
       if (x.status === 0) return done("offline");
       if (x.status === 401 || x.status === 403) return done("auth");
-      if (x.status < 200 || x.status >= 300) return done("error " + x.status);
+      if (x.status < 200 || x.status >= 300) return done("http " + x.status);
       var d = null; try { d = JSON.parse(x.responseText); } catch (e) {}
       done(null, d);
     };
     x.send();
   }
-
-  // ---------- dot-matrix font (5x7, own design) ----------
-  var GLYPHS = {
-    "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
-    "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
-    "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
-    "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
-    "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
-    "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
-    "6": ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
-    "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
-    "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
-    "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
-    ":": ["0", "0", "1", "0", "1", "0", "0"],
-    "-": ["000", "000", "000", "111", "000", "000", "000"],
-    "°": ["010", "101", "010", "000", "000", "000", "000"],
-    "?": ["01110", "10001", "00001", "00110", "00100", "00000", "00100"]
-  };
-  function dotMatrix(node, s) {
-    var cols = [];
-    for (var i = 0; i < s.length; i++) {
-      var g = GLYPHS[s.charAt(i)] || GLYPHS["?"];
-      for (var c = 0; c < g[0].length; c++) cols.push(g.map(function (r) { return r.charAt(c) === "1"; }));
-      if (i < s.length - 1) cols.push([0, 0, 0, 0, 0, 0, 0].map(function () { return false; }));
-    }
-    node.innerHTML = "";
-    node.style.gridTemplateColumns = "repeat(" + cols.length + ", var(--d, 4px))";
-    for (var r = 0; r < 7; r++) for (var k = 0; k < cols.length; k++) node.appendChild(mk("b", cols[k][r] ? "on" : ""));
-  }
-
-  // ---------- theme (shared with Tasks) ----------
-  function applyTheme() {
-    var dark = read("tl_theme") === "dark";
-    document.body.className = dark ? "dark" : "";
-    txt(el("miThemeTxt"), "Thema: " + (dark ? "donker" : "licht"));
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0e0e0d" : "#f3eee2");
-  }
-
-  // ---------- clock + calendar ----------
+  function theme() { var t = read("db_theme"); return THEMES.indexOf(t) >= 0 ? t : "swiss"; }
+  function dark() { return read("tl_theme") === "dark"; }           // shared with the Tasks app
+  function bootAnim() { return read("db_bootanim") !== false; }
+  function tasksLink() { return read("db_tasks_url") || DEFAULT_TASKS; }
+  function place() { return read("db_place") || { name: "Amsterdam", lat: 52.37, lon: 4.89 }; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function isoWeek(d) {
     var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
-    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-    return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+    return Math.ceil(((t - new Date(Date.UTC(t.getUTCFullYear(), 0, 1))) / 86400000 + 1) / 7);
   }
-  var lastMin = -1, lastDay = -1;
-  function tick() {
-    var d = new Date();
-    if (d.getMinutes() !== lastMin) { lastMin = d.getMinutes(); dotMatrix(el("clockDm"), pad(d.getHours()) + ":" + pad(d.getMinutes())); }
-    if (d.getDate() === lastDay) return;
-    lastDay = d.getDate();
-    txt(el("dayTxt"), DAYS[d.getDay()]);
-    txt(el("dateTxt"), pad(d.getDate()) + " " + MON[d.getMonth()]);
-    txt(el("weekNo"), "WK" + pad(isoWeek(d)));
-    txt(el("topTxt"), "DASH.SYS · " + DAYS[d.getDay()].slice(0, 2) + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1));
-    var cal = el("cal"); cal.innerHTML = "";
-    var todayCol = (d.getDay() + 6) % 7;
-    ["M", "D", "W", "D", "V", "Z", "Z"].forEach(function (h, i) { cal.appendChild(mk("span", "h" + (i === todayCol ? " t" : ""), h)); });
-    var lead = (new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 6) % 7;
-    var days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-    var total = Math.ceil((lead + days) / 7) * 7;
-    for (var i = 0; i < total; i++) {
-      var n = i - lead + 1, cls = "out";
-      if (n >= 1 && n <= days) cls = n < d.getDate() ? "past" : n === d.getDate() ? "now" : "";
-      cal.appendChild(mk("i", cls));
-    }
-  }
+  function hm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
 
-  // ---------- tasks ----------
-  function tasksLink() { return read("db_tasks_url") || DEFAULT_TASKS; }
-  function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function setMeta(lines) {
-    var m = el("taskMeta"); m.innerHTML = "";
-    lines.forEach(function (l) { m.appendChild(mk("div", l[1] || "", l[0])); });
-  }
-  function loadTasks() {
-    el("tasksCard").href = tasksLink();
+  // ------------------------------------------------------------------ data
+  // tasks: { state: "wait"|"ok"|"cache"|"err", count, late, msg }
+  // wx:    { state, temp, feels, code, wind, min, max, rain: "dry"|"now"|"HH:MM", hours: [{h,t,p}] }
+  var S = { tasks: { state: "wait" }, wx: { state: "wait" } };
+  (function () {
+    var t = read("db_count_cache"); if (t) S.tasks = { state: "cache", count: t.count, late: t.late };
+    var w = read("db_wx_lite"); if (w) { S.wx = w; S.wx.state = "cache"; }
+  })();
+
+  function loadTasks(done) {
     var token = read("tl_token");
-    if (!token) { dotMatrix(el("taskDm"), "---"); setMeta([["Geen token"], ["Menu > 5", "m"]]); return; }
-    var all = [];
+    if (!token) { S.tasks = { state: "err", msg: "geen token" }; return done && done(); }
+    var count = 0, late = 0, t0 = today();
     (function page(cursor) {
       get(TODO + "/tasks/filter?query=" + encodeURIComponent("today | overdue") + "&limit=200" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""),
         { "Authorization": "Bearer " + token }, function (err, res) {
           if (err) {
-            var c = read("db_task_cache");
-            if (c) showTasks(c, true); else { dotMatrix(el("taskDm"), "---"); setMeta([[err === "auth" ? "Token fout" : "Offline", "acc"]]); }
-            return;
+            var c = read("db_count_cache");
+            S.tasks = c ? { state: "cache", count: c.count, late: c.late, msg: err } : { state: "err", msg: err === "auth" ? "token fout" : err };
+            return done && done();
           }
-          all = all.concat((res && res.results) || []);
+          var items = (res && res.results) || [];
+          count += items.length;
+          items.forEach(function (t) { if (t.due && t.due.date.slice(0, 10) < t0) late++; });
           if (res && res.next_cursor) return page(res.next_cursor);
-          var simple = all.map(function (t) { return { c: t.content, d: t.due ? t.due.date.slice(0, 10) : null, p: t.priority }; });
-          store("db_task_cache", simple);
-          showTasks(simple, false);
+          S.tasks = { state: "ok", count: count, late: late };
+          store("db_count_cache", { count: count, late: late });
+          done && done();
         });
     })(null);
   }
-  function showTasks(list, cached) {
-    var t0 = today(), late = list.filter(function (t) { return t.d && t.d < t0; }).length;
-    dotMatrix(el("taskDm"), pad3(list.length));
-    var lines = [[list.length ? (list.length === 1 ? "taak vandaag" : "taken vandaag") : "Alles klaar"]];
-    if (late) lines.push([late + " te laat", "acc"]);
-    lines.push([cached ? "opgeslagen" : "todoist", "m"]);
-    setMeta(lines);
-    var ul = el("taskPeek"); ul.innerHTML = "";
-    if (!list.length) { ul.appendChild(mk("li", "m", "Niets meer te doen :)")); return; }
-    list.slice().sort(function (a, b) { return (b.p - a.p) || ((a.d || "") < (b.d || "") ? -1 : 1); })
-      .slice(0, 3).forEach(function (t) {
-        var li = mk("li"); li.appendChild(mk("i", "box" + (t.d && t.d < t0 ? " late" : ""))); li.appendChild(mk("span", "", t.c)); ul.appendChild(li);
-      });
-    if (list.length > 3) ul.appendChild(mk("li", "m", "+ " + (list.length - 3) + " meer"));
-  }
 
-  // ---------- weather (Open-Meteo, free, no key) ----------
-  function wxWord(code) {
-    if (code === 0) return "Helder";
-    if (code === 1) return "Vrij helder";
-    if (code === 2) return "Half bewolkt";
-    if (code === 3) return "Bewolkt";
-    if (code === 45 || code === 48) return "Mist";
-    if (code >= 51 && code <= 57) return "Motregen";
-    if (code >= 61 && code <= 67) return "Regen";
-    if (code >= 71 && code <= 77) return "Sneeuw";
-    if (code >= 80 && code <= 82) return "Buien";
-    if (code === 85 || code === 86) return "Sneeuwbuien";
-    if (code >= 95) return "Onweer";
-    return "—";
+  function wxWord(c) {
+    if (c === 0) return "Helder"; if (c === 1) return "Vrij helder"; if (c === 2) return "Half bewolkt"; if (c === 3) return "Bewolkt";
+    if (c === 45 || c === 48) return "Mist"; if (c >= 51 && c <= 57) return "Motregen"; if (c >= 61 && c <= 67) return "Regen";
+    if (c >= 71 && c <= 77) return "Sneeuw"; if (c >= 80 && c <= 82) return "Buien"; if (c === 85 || c === 86) return "Sneeuwbuien";
+    if (c >= 95) return "Onweer"; return "-";
   }
-  function place() { return read("db_place") || { name: "Amsterdam", lat: 52.37, lon: 4.89 }; }
-  function loadWeather() {
+  function loadWeather(done) {
     var p = place();
-    txt(el("wxPlace"), p.name.toUpperCase().slice(0, 12));
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon +
-      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day" +
-      "&hourly=temperature_2m,weather_code,precipitation_probability,apparent_temperature" +
-      "&daily=temperature_2m_max,temperature_2m_min,uv_index_max" +
+      "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+      "&hourly=temperature_2m,precipitation_probability&daily=temperature_2m_max,temperature_2m_min" +
       "&minutely_15=precipitation&forecast_minutely_15=12&timezone=auto&forecast_days=2";
     get(url, {}, function (err, d) {
-      if (err || !d || !d.current) { var c = read("db_wx_cache"); if (c) showWeather(c, true); return; }
-      store("db_wx_cache", d); showWeather(d, false);
-    });
-  }
-
-  // What to wear: based on the coldest "feels like" in the next 10 hours, wind and rain
-  function wearAdvice(d) {
-    var c = d.current, h = d.hourly, now = Date.now();
-    var feels = c.apparent_temperature, minFeels = feels, maxFeels = feels, rainP = 0, n = 0;
-    if (h && h.time) for (var i = 0; i < h.time.length && n < 10; i++) {
-      if (new Date(h.time[i]).getTime() < now - 3600000) continue;
-      n++;
-      var f = h.apparent_temperature ? h.apparent_temperature[i] : h.temperature_2m[i];
-      if (f < minFeels) minFeels = f; if (f > maxFeels) maxFeels = f;
-      if (h.precipitation_probability && h.precipitation_probability[i] > rainP) rainP = h.precipitation_probability[i];
-    }
-    var t = Math.min(feels, (feels + minFeels) / 2), wind = c.wind_speed_10m || 0, out = [];
-    if (maxFeels >= 22 && t >= 18) { out.push(["Korte broek", 1]); out.push(["T-shirt", 0]); }
-    else if (t >= 16) { out.push(["T-shirt", 1]); out.push(["Zomerjas", 0]); }
-    else if (t >= 11) { out.push(["Trui", 1]); out.push(["Zomerjas", 1]); }
-    else if (t >= 5) { out.push(["Trui", 1]); out.push(["Winterjas", 1]); }
-    else { out.push(["Winterjas", 1]); out.push(["Trui", 0]); out.push(["Sjaal", 1]); }
-    if (t < 5 || (t < 9 && wind >= 30)) { if (!out.some(function (x) { return x[0] === "Sjaal"; })) out.push(["Sjaal", 0]); }
-    if (t <= 1) { out.push(["Muts", 0]); out.push(["Handschoenen", 0]); }
-    var rainingSoon = rainP >= 50 || (c.weather_code >= 51 && c.weather_code <= 82);
-    if (rainingSoon) out.push([wind >= 40 ? "Regenjas" : "Paraplu", 1]);
-    if (d.daily && d.daily.uv_index_max && d.daily.uv_index_max[0] >= 5 && c.weather_code <= 2) out.push(["Zonnebril", 0]);
-    return out;
-  }
-
-  function showWeather(d, cached) {
-    var c = d.current, t = Math.round(c.temperature_2m);
-    dotMatrix(el("wxDm"), (t < 0 ? "-" : "") + pad(Math.abs(t)) + "°");
-    var meta = el("wxMeta"); meta.innerHTML = "";
-    meta.appendChild(mk("div", "", wxWord(c.weather_code)));
-    meta.appendChild(mk("div", "m", "Voelt " + Math.round(c.apparent_temperature) + "°"));
-    if (d.daily) meta.appendChild(mk("div", "m", Math.round(d.daily.temperature_2m_min[0]) + "° / " + Math.round(d.daily.temperature_2m_max[0]) + "°"));
-    meta.appendChild(mk("div", "m", "Wind " + Math.round(c.wind_speed_10m) + (cached ? " · opgesl." : "")));
-
-    // rain next 2 hours, 15-minute dots
-    var m = d.minutely_15, now = Date.now(), vals = [], times = [];
-    if (m && m.time) for (var i = 0; i < m.time.length && vals.length < 8; i++) {
-      if (new Date(m.time[i]).getTime() + 15 * 60000 < now) continue;
-      vals.push(m.precipitation[i] || 0); times.push(m.time[i]);
-    }
-    var first = -1; for (var j = 0; j < vals.length; j++) if (vals[j] > 0.02) { first = j; break; }
-    var bars = el("wxRain"); bars.innerHTML = "";
-    vals.forEach(function (v, k) { bars.appendChild(mk("b", v > 0.02 ? "w" + (k === first ? " first" : "") : "")); });
-    var rt = el("wxRainTxt");
-    if (!vals.length) { txt(rt, "—"); rt.className = "m"; }
-    else if (first < 0) { txt(rt, "Droog"); rt.className = ""; }
-    else if (first === 0) { txt(rt, "Nu regen"); rt.className = "acc"; }
-    else { txt(rt, times[first].slice(11, 16)); rt.className = "acc"; }
-
-    var h = d.hourly, row = el("wxHours"); row.innerHTML = "";
-    if (h && h.time) {
-      var shown = 0;
-      for (var k = 0; k < h.time.length && shown < 5; k++) {
-        if (new Date(h.time[k]).getTime() < now) continue;
-        var cell = mk("div");
-        cell.appendChild(mk("span", "m", h.time[k].slice(11, 13) + "u"));
-        cell.appendChild(mk("strong", "", Math.round(h.temperature_2m[k]) + "°"));
-        var pr = h.precipitation_probability ? h.precipitation_probability[k] : 0;
-        cell.appendChild(mk("span", pr >= 50 ? "" : "m", pr + "%"));
-        row.appendChild(cell); shown++;
+      if (err || !d || !d.current) {
+        var c = read("db_wx_lite");
+        if (c) { S.wx = c; S.wx.state = "cache"; } else S.wx = { state: "err", msg: err || "geen data" };
+        return done && done();
       }
-    }
-    var wear = el("wear"); wear.innerHTML = "";
-    wearAdvice(d).forEach(function (w) { wear.appendChild(mk("span", "tag" + (w[1] ? " k" : ""), w[0])); });
-  }
-
-  // ---------- menu ----------
-  var MENU = ["miRefresh", "miTheme", "miPlace", "miLink", "miToken"];
-  function menuOpen() { return el("menu").className.indexOf("hide") < 0; }
-  function openMenu() { el("menu").className = ""; el("menuBtn").className = "open"; el("miRefresh").focus(); }
-  function closeMenu(back) { el("menu").className = "hide"; el("menuBtn").className = ""; if (back) el("menuBtn").focus(); }
-  el("menuBtn").onclick = function () { if (menuOpen()) closeMenu(true); else openMenu(); };
-  document.addEventListener("click", function (e) {
-    if (!menuOpen()) return;
-    var n = e.target; while (n) { if (n === el("menu") || n === el("menuBtn")) return; n = n.parentNode; }
-    closeMenu(false);
-  });
-  var PANELS = ["cityPanel", "tokenPanel", "linkPanel"];
-  function showPanel(id) {
-    closeMenu(false);
-    PANELS.forEach(function (p) { el(p).className = p === id ? "win panel" : "win panel hide"; });
-    window.scrollTo(0, 0);
-    var i = el(id).querySelector("input"); if (i) i.focus();
-  }
-  function hidePanels() { PANELS.forEach(function (p) { el(p).className = "win panel hide"; }); }
-  el("miRefresh").onclick = function () { closeMenu(true); refreshAll(); };
-  el("miTheme").onclick = function () { store("tl_theme", read("tl_theme") === "dark" ? "basic" : "dark"); applyTheme(); };
-  el("miPlace").onclick = function () { showPanel("cityPanel"); };
-  el("miToken").onclick = function () { showPanel("tokenPanel"); };
-  el("miLink").onclick = function () { el("linkInput").value = tasksLink(); showPanel("linkPanel"); };
-
-  function searchCity() {
-    var q = el("cityInput").value.replace(/^\s+|\s+$/g, ""); if (!q) return;
-    var box = el("cityResults"); box.innerHTML = "";
-    get("https://geocoding-api.open-meteo.com/v1/search?count=5&language=nl&name=" + encodeURIComponent(q), {}, function (err, d) {
-      var res = (d && d.results) || [];
-      if (err || !res.length) { var nb = mk("button", "pbtn", "Niets gevonden"); nb.type = "button"; box.appendChild(nb); return; }
-      res.forEach(function (r) {
-        var b = mk("button", "pbtn", "> " + r.name + (r.admin1 ? ", " + r.admin1 : "") + (r.country_code ? " · " + r.country_code : ""));
-        b.type = "button";
-        b.onclick = function () {
-          store("db_place", { name: r.name, lat: r.latitude, lon: r.longitude });
-          hidePanels(); el("cityInput").value = ""; box.innerHTML = ""; loadWeather(); el("wxCard").focus();
-        };
-        box.appendChild(b);
-      });
-      box.firstChild.focus();
+      var now = Date.now(), rain = "dry", m = d.minutely_15, n = 0;
+      if (m && m.time) for (var i = 0; i < m.time.length && n < 8; i++) {
+        if (new Date(m.time[i]).getTime() + 15 * 60000 < now) continue;
+        if ((m.precipitation[i] || 0) > 0.02) { rain = n === 0 ? "now" : m.time[i].slice(11, 16); break; }
+        n++;
+      }
+      var hours = [], h = d.hourly;
+      if (h && h.time) for (var k = 0; k < h.time.length && hours.length < 4; k++) {
+        if (new Date(h.time[k]).getTime() < now) continue;
+        hours.push({ h: h.time[k].slice(11, 13), t: Math.round(h.temperature_2m[k]), p: h.precipitation_probability ? h.precipitation_probability[k] : 0 });
+      }
+      S.wx = { state: "ok", temp: Math.round(d.current.temperature_2m), feels: Math.round(d.current.apparent_temperature),
+        code: d.current.weather_code, wind: Math.round(d.current.wind_speed_10m),
+        min: d.daily ? Math.round(d.daily.temperature_2m_min[0]) : null, max: d.daily ? Math.round(d.daily.temperature_2m_max[0]) : null,
+        rain: rain, hours: hours, at: hm(new Date()) };
+      store("db_wx_lite", S.wx);
+      done && done();
     });
   }
-  el("citySearch").onclick = searchCity;
-  el("cityInput").onkeydown = function (e) { if (e.keyCode === 13) searchCity(); };
-  el("tokSave").onclick = function () {
-    var t = el("tokInput").value.replace(/\s+/g, ""); if (!t) return;
-    store("tl_token", t); el("tokInput").value = ""; hidePanels(); loadTasks(); el("tasksCard").focus();
-  };
-  el("linkSave").onclick = function () {
-    var v = el("linkInput").value.replace(/^\s+|\s+$/g, "");
-    store("db_tasks_url", v && v !== DEFAULT_TASKS ? v : null); hidePanels(); el("tasksCard").href = tasksLink(); el("tasksCard").focus();
-  };
-
-  // ---------- refresh ----------
-  function refreshAll() {
-    status("Laden…"); loadTasks(); loadWeather();
-    setTimeout(function () { var d = new Date(); status("Bijgewerkt " + pad(d.getHours()) + ":" + pad(d.getMinutes())); }, 900);
+  function rainText(short) {
+    var r = S.wx.rain;
+    if (!r) return "-";
+    if (r === "dry") return short ? "droog" : "Droog";
+    if (r === "now") return short ? "nu" : "Nu regen";
+    return r;
   }
-  el("wxCard").onclick = loadWeather;
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) { tick(); refreshAll(); } });
-  setInterval(tick, 5000);
-  setInterval(refreshAll, 10 * 60000);
 
-  // ---------- keys: up/down one item, number keys in the menu, # / * opens the menu ----------
-  function navList() {
-    var l = [], q = menuOpen() ? "#menuBtn, #menu .mi" : "#menuBtn, .panel:not(.hide) input, .panel:not(.hide) .pbtn, #tasksCard, #wxCard";
-    var all = document.querySelectorAll(q);
-    for (var i = 0; i < all.length; i++) if (all[i].offsetParent !== null || all[i].id === "menuBtn") l.push(all[i]);
-    return l;
+  // ------------------------------------------------------------------ views
+  // view: "boot" | "main" | "menu" | "place" | "token" | "link"
+  var view = "main", bootLines = [], bootTimer = null, placeResults = [];
+
+  function render() {
+    var keepKey = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-k");
+    var t = theme();
+    document.body.className = "t-" + t + (t === "swiss" && dark() ? " dark" : "");
+    var mc = document.querySelector('meta[name="theme-color"]');
+    if (mc) mc.setAttribute("content", t === "boot" ? "#040704" : t === "rec" ? "#000000" : dark() ? "#000000" : "#ffffff");
+    var app = el("app"); app.innerHTML = "";
+    var root = (t === "swiss" ? swiss : t === "boot" ? boot : rec)();
+    app.appendChild(root);
+    var target = keepKey && app.querySelector('[data-k="' + keepKey + '"]');
+    if (!target) target = app.querySelector("input") || app.querySelector(".f");
+    if (target) target.focus();
   }
+  function act(key, label, fn, cls, tag) {
+    var b = mk(tag || "button", "f" + (cls ? " " + cls : ""));
+    if (tag === "a") b.href = fn; else { b.type = "button"; b.onclick = fn; }
+    b.setAttribute("data-k", key);
+    if (label != null) b.appendChild(typeof label === "string" ? document.createTextNode(label) : label);
+    return b;
+  }
+  function frag() { var f = document.createElement("div"); for (var i = 0; i < arguments.length; i++) if (arguments[i]) f.appendChild(arguments[i]); return f; }
+  function line(text, cls) { var d = mk("div", cls || "", text); return d; }
+  function dots(label, value, width) {
+    var w = width || 24, fill = Math.max(2, w - label.length - String(value).length - 1);
+    return label + " " + new Array(fill).join(".") + " " + value;
+  }
+
+  // ---------- menu actions shared by all themes
+  function menuItems() {
+    var t = theme(), items = [
+      ["m-theme", "Thema", THEME_NAME[t], function () { store("db_theme", THEMES[(THEMES.indexOf(t) + 1) % THEMES.length]); render(); }],
+    ];
+    if (t === "swiss") items.push(["m-mode", "Modus", dark() ? "donker" : "licht", function () { store("tl_theme", dark() ? "basic" : "dark"); render(); }]);
+    else items.push(["m-anim", "Opstartscherm", bootAnim() ? "aan" : "uit", function () { store("db_bootanim", !bootAnim()); render(); }]);
+    items.push(["m-place", "Plaats", place().name, function () { go("place"); }]);
+    items.push(["m-link", "Takenlink", tasksLink().replace(/^https?:\/\//, "").slice(0, 18), function () { go("link"); }]);
+    items.push(["m-token", "Todoist-token", read("tl_token") ? "ingesteld" : "leeg", function () { go("token"); }]);
+    items.push(["m-reboot", t === "swiss" ? "Vernieuwen" : "Herstarten", "", function () { reboot(); }]);
+    items.push(["m-back", "Terug", "", function () { go("main"); }]);
+    return items;
+  }
+  function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+  // ---------- forms shared by all themes
+  function formView(kind) {
+    var box = mk("div", "form");
+    var input = document.createElement("input");
+    input.type = kind === "token" ? "password" : "text";
+    input.autocomplete = "off";
+    input.setAttribute("data-k", "in-" + kind);
+    var title = kind === "place" ? "Plaats zoeken" : kind === "token" ? "Todoist API-token" : "Adres van je takensite";
+    if (kind === "link") input.value = tasksLink();
+    if (kind === "place") input.placeholder = "Amsterdam";
+    box.appendChild(line(title, theme() === "swiss" ? "lb" : "dim"));
+    box.appendChild(input);
+    function submit() {
+      var v = input.value.replace(/^\s+|\s+$/g, "");
+      if (kind === "token") { if (!v) return; store("tl_token", v.replace(/\s+/g, "")); loadTasks(function () { go("main"); }); return; }
+      if (kind === "link") { store("db_tasks_url", v && v !== DEFAULT_TASKS ? v : null); go("main"); return; }
+      if (!v) return;
+      placeResults = [{ name: "Zoeken…" }]; render();
+      get("https://geocoding-api.open-meteo.com/v1/search?count=5&language=nl&name=" + encodeURIComponent(v), {}, function (err, d) {
+        placeResults = ((d && d.results) || []).map(function (r) { return { name: r.name + (r.admin1 ? ", " + r.admin1 : "") + " " + (r.country_code || ""), short: r.name, lat: r.latitude, lon: r.longitude }; });
+        if (!placeResults.length) placeResults = [{ name: "Niets gevonden" }];
+        render();
+        var first = el("app").querySelector('[data-k="res-0"]'); if (first) first.focus();
+      });
+    }
+    input.onkeydown = function (e) { if (e.keyCode === 13) submit(); };
+    box.appendChild(act("ok-" + kind, kind === "place" ? "> Zoeken" : "> Opslaan", submit));
+    if (kind === "place") placeResults.forEach(function (r, i) {
+      box.appendChild(act("res-" + i, "  " + r.name, function () {
+        if (r.lat == null) return;
+        store("db_place", { name: r.short, lat: r.lat, lon: r.lon }); placeResults = [];
+        S.wx.state = "wait"; loadWeather(render); go("main");
+      }));
+    });
+    box.appendChild(act("cancel-" + kind, "> Annuleren", function () { placeResults = []; go("menu"); }));
+    return box;
+  }
+
+  // ================= SWISS =================
+  function swiss() {
+    var d = new Date(), root = mk("div");
+    var head = mk("div", "head");
+    head.appendChild(mk("b", "", "DASH"));
+    head.appendChild(mk("span", "", DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + " · wk " + pad(isoWeek(d))));
+    root.appendChild(head);
+    if (view === "menu" || view === "place" || view === "token" || view === "link") {
+      var g = mk("div", "grid");
+      if (view === "menu") menuItems().forEach(function (it) {
+        var r = mk("span", "row"); r.appendChild(mk("span", "", it[1])); r.appendChild(mk("span", "val", it[2]));
+        var b = act(it[0], r, it[3], "tile wide"); g.appendChild(b);
+      });
+      else { var w = mk("div", "tile wide"); w.appendChild(formView(view)); g.appendChild(w); }
+      root.appendChild(g);
+      return root;
+    }
+    var grid = mk("div", "grid");
+    function tile(key, label, value, sub, opts) {
+      opts = opts || {};
+      var t = opts.href ? act(key, null, opts.href, "tile" + (opts.cls ? " " + opts.cls : ""), "a")
+        : opts.fn ? act(key, null, opts.fn, "tile" + (opts.cls ? " " + opts.cls : ""))
+        : mk("div", "tile" + (opts.cls ? " " + opts.cls : ""));
+      var lb = mk("span", "lb"); lb.appendChild(mk("span", "", label)); if (opts.r) lb.appendChild(mk("span", "", opts.r));
+      t.appendChild(lb);
+      t.appendChild(mk("span", "v" + (opts.small ? " s" : "") + (opts.acc ? " acc" : ""), value));
+      if (sub) t.appendChild(mk("span", "sub", sub));
+      return t;
+    }
+    var T = S.tasks, W = S.wx;
+    grid.appendChild(tile("tijd", "Tijd", hm(d), DAYS_L[d.getDay()]));
+    grid.appendChild(tile("taken", "Taken", T.count != null ? String(T.count) : (T.state === "wait" ? "…" : "–"),
+      T.state === "err" ? T.msg : T.state === "cache" ? "opgeslagen" : "vandaag", { href: tasksLink(), cls: "inv", r: "→" }));
+    grid.appendChild(tile("laat", "Te laat", T.late != null ? String(T.late) : "–", T.late ? "achterstallig" : "niets", { acc: !!T.late }));
+    grid.appendChild(tile("temp", "Temp", W.temp != null ? W.temp + "°" : "…", W.feels != null ? "voelt " + W.feels + "°" : "", { fn: function () { S.wx.state = "wait"; loadWeather(render); }, r: place().name }));
+    grid.appendChild(tile("weer", "Weer", W.code != null ? wxWord(W.code) : "–", W.min != null ? W.min + "° / " + W.max + "°" : "", { small: true }));
+    grid.appendChild(tile("regen", "Regen 2u", rainText(false), W.rain === "dry" || W.rain === "now" ? "" : "verwacht", { small: true, acc: W.rain && W.rain !== "dry" }));
+    var hrs = (W.hours || []).map(function (x) { return x.h + "u " + x.t + "°"; }).join("  ");
+    grid.appendChild(tile("wind", "Wind", W.wind != null ? W.wind + " km/u" : "–", "", { small: true }));
+    grid.appendChild(tile("menu", "Menu", "≡", "instellingen", { fn: function () { go("menu"); }, small: false }));
+    if (hrs) grid.appendChild(tile("uren", "Komende uren", hrs, "", { small: true, cls: "wide" }));
+    root.appendChild(grid);
+    root.appendChild(mk("div", "foot", (W.state === "cache" ? "weer opgeslagen · " : "") + "# menu · 5 taken"));
+    return root;
+  }
+
+  // ================= BOOTLOADER =================
+  function statusTag(state) { return state === "ok" ? ["[ OK ]", "hi"] : state === "cache" ? ["[CACHE]", "warn"] : state === "wait" ? ["[ .. ]", "dim"] : ["[FAIL]", "bad"]; }
+  function bootLine(state, name, value) {
+    var d = mk("div"), t = statusTag(state);
+    d.appendChild(mk("span", t[1], t[0]));
+    d.appendChild(document.createTextNode(" " + name + " " + new Array(Math.max(2, 13 - name.length)).join(".") + " " + value));
+    return d;
+  }
+  function boot() {
+    var root = mk("div", "scr"), d = new Date();
+    if (view === "boot") { bootLines.forEach(function (l) { root.appendChild(l); }); return root; }
+    root.appendChild(line("DASH bootloader r09 · kyf42", "dim"));
+    root.appendChild(line(""));
+    var T = S.tasks, W = S.wx;
+    if (view === "main") {
+      root.appendChild(bootLine("ok", "clock", hm(d)));
+      root.appendChild(bootLine("ok", "date", DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + " wk" + pad(isoWeek(d))));
+      root.appendChild(bootLine(T.state, "tasks.dat", T.count != null ? T.count + " items" : (T.msg || "...")));
+      if (T.late != null) root.appendChild(bootLine(T.late ? "cache" : "ok", "overdue", String(T.late)).firstChild.className === "warn" && T.late ? (function () { var x = bootLine("ok", "overdue", String(T.late)); x.firstChild.textContent = "[WARN]"; x.firstChild.className = "warn"; return x; })() : bootLine("ok", "overdue", "0"));
+      root.appendChild(bootLine(W.state, "weather", W.temp != null ? W.temp + "C " + wxWord(W.code).toLowerCase() : (W.msg || "...")));
+      if (W.temp != null) {
+        root.appendChild(bootLine(W.state, "feels", W.feels + "C  " + W.min + "/" + W.max));
+        root.appendChild(bootLine(W.state, "rain.2h", W.rain === "dry" ? "dry" : W.rain === "now" ? "NOW" : "@" + W.rain));
+        root.appendChild(bootLine(W.state, "wind", W.wind + " km/h"));
+      }
+      root.appendChild(line(""));
+      root.appendChild(line("-- commands --", "dim"));
+      root.appendChild(act("c1", "> [1] open tasks.dat", tasksLink(), "", "a"));
+      root.appendChild(act("c2", "> [2] reboot", function () { reboot(); }));
+      root.appendChild(act("c3", "> [3] config", function () { go("menu"); }));
+      root.appendChild(line(""));
+      var p = mk("div"); p.appendChild(document.createTextNode("root@kyf42:~$ ")); p.appendChild(mk("span", "cur", " ")); root.appendChild(p);
+    } else if (view === "menu") {
+      root.appendChild(line("-- config --", "dim"));
+      menuItems().forEach(function (it, i) { root.appendChild(act(it[0], "> [" + (i + 1) + "] " + it[1].toLowerCase() + (it[2] ? " = " + it[2].toLowerCase() : ""), it[3])); });
+    } else root.appendChild(formView(view));
+    return root;
+  }
+
+  // ================= RECOVERY =================
+  function rec() {
+    var root = mk("div", "scr"), d = new Date(), T = S.tasks, W = S.wx;
+    if (view === "boot") { bootLines.forEach(function (l) { root.appendChild(l); }); return root; }
+    root.appendChild(line("*** DASH RECOVERY r09 ***", "title"));
+    root.appendChild(line("payload ok · " + hm(d) + " · " + DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1), "dim"));
+    root.appendChild(line(""));
+    var W2 = 22;
+    if (view === "main") {
+      root.appendChild(act("r-taken", dots("TAKEN", "[" + (T.count != null ? T.count : "?") + "]", W2), tasksLink(), "", "a"));
+      var late = act("r-laat", null, function () {});
+      late.appendChild(document.createTextNode(dots("TE LAAT", "", W2 - 4)));
+      late.appendChild(mk("span", T.late ? "warn" : "", "[" + (T.late != null ? T.late : "?") + "]"));
+      root.appendChild(late);
+      root.appendChild(act("r-weer", dots("WEER", "[" + (W.temp != null ? W.temp + "°" : "?") + "]", W2), function () { S.wx.state = "wait"; loadWeather(render); }));
+      root.appendChild(act("r-voelt", dots("VOELT", "[" + (W.feels != null ? W.feels + "°" : "?") + "]", W2), function () {}));
+      root.appendChild(act("r-regen", dots("REGEN 2U", "[" + rainText(true) + "]", W2), function () {}));
+      root.appendChild(act("r-minmax", dots("MIN/MAX", "[" + (W.min != null ? W.min + "/" + W.max : "?") + "]", W2), function () {}));
+      root.appendChild(line(new Array(W2 + 2).join("-"), "sep"));
+      root.appendChild(act("r-menu", "INSTELLINGEN", function () { go("menu"); }));
+      root.appendChild(act("r-reboot", "HERSTARTEN", function () { reboot(); }));
+      root.appendChild(line(""));
+      root.appendChild(line("▲▼ kies · OK start · # menu", "dim"));
+      if (T.state === "cache" || W.state === "cache") root.appendChild(line("! offline: opgeslagen data", "warn"));
+    } else if (view === "menu") {
+      root.appendChild(line("-- INSTELLINGEN --", "dim"));
+      menuItems().forEach(function (it) { root.appendChild(act(it[0], it[2] ? dots(it[1].toUpperCase(), "[" + it[2] + "]", W2) : it[1].toUpperCase(), it[3])); });
+    } else root.appendChild(formView(view));
+    return root;
+  }
+
+  // ------------------------------------------------------------------ startup sequence (boot + recovery themes)
+  var BOOT_STEPS = {
+    boot: [
+      ["DASH bootloader r09", "dim"], ["(c) flimhaus · unofficial build", "dim"], ["", ""],
+      ["exploit: entry point ............ found", ""], ["exploit: sandbox ................ escaped", ""],
+      ["mount /data ..................... rw", ""], ["", ""], ["Initializing", "hi"]
+    ],
+    rec: [
+      ["*** DASH RECOVERY r09 ***", "title"], ["", ""], ["Initializing recovery", ""],
+      ["verifying payload ......... ok", "dim"], ["loading modules ........... ok", "dim"]
+    ]
+  };
+  function progress(pct) { var n = Math.round(pct / 5); return "[" + new Array(n + 1).join("#") + new Array(21 - n).join("-") + "] " + (pct < 10 ? "  " : pct < 100 ? " " : "") + pct + "%"; }
+  function startBoot() {
+    var t = theme();
+    if (t === "swiss" || !bootAnim()) { view = "main"; render(); loadAll(); return; }
+    view = "boot"; bootLines = [];
+    var steps = BOOT_STEPS[t].slice(), i = 0, pct = 0, bar = null, loaded = 0, done = false;
+    function add(text, cls) { var l = line(text, cls); bootLines.push(l); return l; }
+    function finish() {
+      if (done) return; done = true; clearInterval(bootTimer);
+      setTimeout(function () { if (view === "boot") { view = "main"; render(); } }, 500);
+    }
+    loadTasks(function () { loaded++; checks(); });
+    loadWeather(function () { loaded++; checks(); });
+    function checks() {
+      if (loaded < 2 || pct < 100) return;
+      add("");
+      var tl = bootLine(S.tasks.state, "tasks.dat", S.tasks.count != null ? S.tasks.count + " items" : (S.tasks.msg || "fail")); bootLines.push(tl);
+      var wl = bootLine(S.wx.state, "weather", S.wx.temp != null ? S.wx.temp + "C" : (S.wx.msg || "fail")); bootLines.push(wl);
+      add(t === "rec" ? "booting menu..." : "boot complete. dropping to shell...", "dim");
+      render(); finish();
+    }
+    bootTimer = setInterval(function () {
+      if (i < steps.length) { add(steps[i][0], steps[i][1]); i++; if (i === steps.length) bar = add(progress(0), "bar"); render(); return; }
+      pct = Math.min(100, pct + 10 + Math.round(Math.random() * 12));
+      bar.textContent = progress(pct);
+      if (pct >= 100) { clearInterval(bootTimer); checks(); }
+      render();
+    }, 110);
+  }
+  function skipBoot() { if (view !== "boot") return false; clearInterval(bootTimer); view = "main"; render(); return true; }
+  function reboot() { S.tasks.state = S.tasks.count != null ? "cache" : "wait"; S.wx.state = S.wx.temp != null ? "cache" : "wait"; startBoot(); }
+  function loadAll() { loadTasks(render); loadWeather(render); }
+
+  // ------------------------------------------------------------------ keys
+  function focusables() { return [].slice.call(el("app").querySelectorAll(".f, input")); }
   var navTarget = null, navTimer = null, navLast = 0;
   document.addEventListener("keydown", function (e) {
-    var c = e.keyCode, k = e.key, typing = document.activeElement && document.activeElement.tagName === "INPUT";
+    var k = e.key, c = e.keyCode, typing = document.activeElement && document.activeElement.tagName === "INPUT";
+    if (view === "boot") { e.preventDefault(); skipBoot(); return; }
     if (!typing) {
-      if (k === "#" || k === "*") { e.preventDefault(); if (menuOpen()) closeMenu(true); else openMenu(); return; }
-      if (menuOpen()) {
-        if (k === "0" || k === "Escape" || c === 27) { e.preventDefault(); closeMenu(true); return; }
-        var num = parseInt(k, 10);
-        if (num >= 1 && num <= MENU.length) { e.preventDefault(); el(MENU[num - 1]).focus(); el(MENU[num - 1]).click(); return; }
+      if (k === "#" || k === "*") { e.preventDefault(); go(view === "menu" ? "main" : "menu"); return; }
+      if (k === "0" && view !== "main") { e.preventDefault(); placeResults = []; go(view === "menu" ? "main" : "menu"); return; }
+      var num = parseInt(k, 10);
+      if (num >= 1 && num <= 9) {
+        if (theme() === "boot" && view === "main" && num <= 3) { e.preventDefault(); el("app").querySelector('[data-k="c' + num + '"]').click(); return; }
+        if (theme() === "boot" && view === "menu") { var mi = menuItems()[num - 1]; if (mi) { e.preventDefault(); mi[3](); } return; }
+        if (theme() === "swiss" && view === "main" && num === 5) { e.preventDefault(); location.href = tasksLink(); return; }
       }
     }
     var up = k === "ArrowUp" || c === 38, down = k === "ArrowDown" || c === 40;
     if (!up && !down) return;
     var now = Date.now(); if (now - navLast < 60) { e.preventDefault(); return; } navLast = now;
-    var list = navList(); if (!list.length) return;
+    var list = focusables(); if (!list.length) return;
     var from = navTarget || document.activeElement, i = list.indexOf(from);
     var next = i < 0 ? list[0] : list[Math.max(0, Math.min(list.length - 1, i + (up ? -1 : 1)))];
     if (!typing) e.preventDefault();
     navTarget = next; clearTimeout(navTimer);
     navTimer = setTimeout(function () {
       if (document.activeElement !== navTarget) navTarget.focus();
-      if (!menuOpen()) {
-        var r = navTarget.getBoundingClientRect(), top = el("top").offsetHeight + 4;
-        if (r.top < top) window.scrollBy(0, r.top - top - 6);
-        else if (r.bottom > window.innerHeight) window.scrollBy(0, Math.min(r.top - top - 6, r.bottom - window.innerHeight + 8));
-        if (navTarget === el("menuBtn")) window.scrollTo(0, 0);
-      }
+      var r = navTarget.getBoundingClientRect();
+      if (r.top < 0) window.scrollBy(0, r.top - 8); else if (r.bottom > window.innerHeight) window.scrollBy(0, r.bottom - window.innerHeight + 8);
+      if (navTarget === list[0]) window.scrollTo(0, 0);
       navTarget = null;
     }, 40);
   }, true);
+  document.addEventListener("click", function () { skipBoot(); }, true);
 
-  // ---------- start ----------
-  applyTheme(); tick();
-  var wc = read("db_wx_cache"); if (wc) showWeather(wc, true);
-  var tc = read("db_task_cache"); if (tc) showTasks(tc, true);
-  refreshAll();
-  setTimeout(function () { el("tasksCard").focus(); }, 50);
+  // ------------------------------------------------------------------ timers
+  setInterval(function () {
+    if (view === "main" && !(document.activeElement && document.activeElement.tagName === "INPUT")) render();
+  }, 15000);
+  setInterval(loadAll, 10 * 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && view === "main") loadAll(); });
+
+  startBoot();
 })();
 </script>
 </body>
