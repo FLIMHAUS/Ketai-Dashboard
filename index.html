@@ -74,7 +74,7 @@
   var TODO = "https://api.todoist.com/api/v1";
   var DEFAULT_TASKS = "https://flimhaus.github.io/Todoist/";
   var THEMES = ["swiss", "boot"], THEME_NAME = { swiss: "Swiss grid", boot: "Bootloader" };
-  var DEFAULT_WEATHER = "https://flimhaus.github.io/weather/";
+  var DEFAULT_WEATHER = "https://flimhaus.github.io/Ketai-Weather/";
   var DAYS = ["zo", "ma", "di", "wo", "do", "vr", "za"];
   var DAYS_L = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"];
   var MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
@@ -230,6 +230,7 @@
     ];
     if (t === "swiss") items.push(["m-mode", "Modus", dark() ? "donker" : "licht", function () { store("tl_theme", dark() ? "basic" : "dark"); render(); }]);
     else items.push(["m-anim", "Opstartscherm", bootAnim() ? "aan" : "uit", function () { store("db_bootanim", !bootAnim()); render(); }]);
+    items.push(["m-full", "Volledig scherm", isFull() ? "aan" : "uit", function () { toggleFull(); }]);
     items.push(["m-place", "Plaats", place().name, function () { go("place"); }]);
     items.push(["m-link", "Takenlink", read("db_tasks_url") ? "eigen" : "std", function () { go("link"); }]);
     items.push(["m-wlink", "Weerlink", read("db_weather_url") ? "eigen" : "std", function () { go("wlink"); }]);
@@ -239,6 +240,19 @@
     return items;
   }
   function go(v) { view = v; render(); window.scrollTo(0, 0); }
+  // Full screen (hides the browser bars; must be started by a key press or tap)
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function toggleFull() {
+    var d = document.documentElement;
+    try {
+      if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); store("db_full", false); }
+      else { var r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); store("db_full", true); if (r && r.catch) r.catch(function () {}); }
+    } catch (e) {}
+    setTimeout(render, 300);
+  }
+  // Browsers only allow full screen after a key press, so re-enter it on the first key press if it was on
+  document.addEventListener("keydown", function () { if (read("db_full") && !isFull() && view !== "boot") toggleFull(); }, true);
+  document.addEventListener("fullscreenchange", function () { if (view === "menu") render(); });
 
   // ---------- forms shared by all themes
   function formView(kind) {
