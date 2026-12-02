@@ -8,6 +8,10 @@
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; overflow-x: hidden; }
+  html, body { min-height: 100%; }
+  body { min-height: 100vh; }
+  :fullscreen, :-webkit-full-screen { width: 100%; height: 100%; overflow-y: auto; }
+  ::backdrop { background: transparent; }
   button, input, a { font: inherit; color: inherit; }
   .f { cursor: pointer; }
   .hide { display: none !important; }
@@ -197,6 +201,7 @@
     var keepKey = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-k");
     var t = theme();
     document.body.className = "t-" + t + (t === "swiss" && dark() ? " dark" : "");
+    try { document.documentElement.style.backgroundColor = getComputedStyle(document.body).backgroundColor; } catch (e) {}
     var mc = document.querySelector('meta[name="theme-color"]');
     if (mc) mc.setAttribute("content", t === "boot" ? "#040704" : dark() ? "#000000" : "#ffffff");
     var app = el("app"); app.innerHTML = "";
@@ -230,7 +235,6 @@
     ];
     if (t === "swiss") items.push(["m-mode", "Modus", dark() ? "donker" : "licht", function () { store("tl_theme", dark() ? "basic" : "dark"); render(); }]);
     else items.push(["m-anim", "Opstartscherm", bootAnim() ? "aan" : "uit", function () { store("db_bootanim", !bootAnim()); render(); }]);
-    items.push(["m-full", "Volledig scherm", isFull() ? "aan" : "uit", function () { toggleFull(); }]);
     items.push(["m-place", "Plaats", place().name, function () { go("place"); }]);
     items.push(["m-link", "Takenlink", read("db_tasks_url") ? "eigen" : "std", function () { go("link"); }]);
     items.push(["m-wlink", "Weerlink", read("db_weather_url") ? "eigen" : "std", function () { go("wlink"); }]);
@@ -241,18 +245,18 @@
   }
   function go(v) { view = v; render(); window.scrollTo(0, 0); }
   // Full screen (hides the browser bars; must be started by a key press or tap)
+  // Always full screen. Browsers only allow it after a key press or tap,
+  // so it switches on with the first key press and again if it was left.
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function toggleFull() {
-    var d = document.documentElement;
-    try {
-      if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); store("db_full", false); }
-      else { var r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); store("db_full", true); if (r && r.catch) r.catch(function () {}); }
-    } catch (e) {}
-    setTimeout(render, 300);
+  function enterFull() {
+    if (isFull()) return;
+    var d = document.documentElement, fn = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!fn) return;
+    try { var r = fn.call(d, { navigationUI: "hide" }); if (r && r.catch) r.catch(function () {}); } catch (e) {}
   }
-  // Browsers only allow full screen after a key press, so re-enter it on the first key press if it was on
-  document.addEventListener("keydown", function () { if (read("db_full") && !isFull() && view !== "boot") toggleFull(); }, true);
-  document.addEventListener("fullscreenchange", function () { if (view === "menu") render(); });
+  document.addEventListener("keydown", enterFull, true);
+  document.addEventListener("click", enterFull, true);
+  document.addEventListener("touchend", enterFull, true);
 
   // ---------- forms shared by all themes
   function formView(kind) {
