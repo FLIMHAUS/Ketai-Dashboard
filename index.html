@@ -11,7 +11,7 @@
   button, input, a { font: inherit; color: inherit; }
   .f { cursor: pointer; }
   .hide { display: none !important; }
-  .mono, body.t-boot, body.t-rec { font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace; }
+  .mono, body.t-boot { font-family: "SF Mono", Menlo, "Roboto Mono", "DejaVu Sans Mono", "Courier New", monospace; }
 
   /* ================= SWISS GRID ================= */
   body.t-swiss { --bg: #ffffff; --fg: #111111; --mute: #7a7a7a; --acc: #ff4a1c; background: var(--bg); color: var(--fg);
@@ -22,8 +22,9 @@
     border-bottom: 1.5px solid var(--fg); padding: 8px 9px 9px; min-height: 74px; min-width: 0; }
   .t-swiss .tile:nth-child(odd) { border-right: 1.5px solid var(--fg); }
   .t-swiss .tile.wide { grid-column: span 2; border-right: 0; min-height: 0; }
-  .t-swiss .lb { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  .t-swiss .lb { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; overflow: hidden; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
   .t-swiss .v { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-swiss .v.xs { font-size: 13px; white-space: normal; letter-spacing: 0; }
   .t-swiss .v.s { font-size: 17px; letter-spacing: -.01em; margin-top: 7px; }
   .t-swiss .sub { display: block; font-size: 11px; color: var(--mute); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t-swiss .acc { color: var(--acc); }
@@ -31,7 +32,7 @@
   .t-swiss .tile.inv .lb, .t-swiss .tile.inv .sub { color: var(--bg); opacity: .7; }
   .t-swiss .f:focus { outline: none; background: var(--fg); color: var(--bg); }
   .t-swiss .f:focus .lb, .t-swiss .f:focus .sub { color: var(--bg); opacity: .75; }
-  .t-swiss .tile.inv:focus { background: var(--acc); color: #fff; }
+  .t-swiss .tile.inv:focus { background: var(--fg); color: var(--bg); box-shadow: inset 0 0 0 3px var(--acc); }
   .t-swiss .head { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 9px 7px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
   .t-swiss .head b { font-size: 13px; letter-spacing: .02em; }
   .t-swiss .row { display: flex; justify-content: space-between; gap: 8px; }
@@ -51,17 +52,6 @@
   .t-boot .cur { display: inline-block; width: .6em; background: var(--fg); animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
-  /* ================= DASH RECOVERY ================= */
-  body.t-rec { --bg: #000; --fg: #d9d9d9; --dim: #6f6f6f; --title: #ff4f4f; --warn: #ffb000;
-    background: var(--bg); color: var(--fg); font-size: 12px; line-height: 1.5; }
-  .t-rec .scr { padding: 9px 9px 16px; }
-  .t-rec .title { color: var(--title); }
-  .t-rec .dim { color: var(--dim); } .t-rec .warn { color: var(--warn); }
-  .t-rec .f { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 2px 4px; white-space: pre; overflow: hidden; text-decoration: none; }
-  .t-rec .f:focus { outline: none; background: var(--fg); color: var(--bg); }
-  .t-rec .f:focus .warn, .t-rec .f:focus .dim { color: var(--bg); }
-  .t-rec .sep { color: var(--dim); white-space: pre; overflow: hidden; padding: 0 4px; }
-
   /* boot progress bars */
   .bar { white-space: pre; }
 
@@ -69,7 +59,7 @@
   .form input { width: 100%; padding: 7px; margin: 6px 0; border-radius: 0; font-size: 14px;
     background: transparent; color: inherit; border: 1.5px solid currentColor; }
   .form input:focus { outline: none; }
-  .t-boot .form input:focus, .t-rec .form input:focus { background: rgba(255,255,255,.06); }
+  .t-boot .form input:focus { background: rgba(255,255,255,.06); }
   .t-swiss .form .f { display: block; width: 100%; text-align: left; background: var(--bg); border: 1.5px solid var(--fg); border-top: 0; padding: 7px; }
   .t-swiss .form .f:first-of-type { border-top: 1.5px solid var(--fg); }
 </style>
@@ -83,7 +73,8 @@
   // ------------------------------------------------------------------ setup
   var TODO = "https://api.todoist.com/api/v1";
   var DEFAULT_TASKS = "https://flimhaus.github.io/Todoist/";
-  var THEMES = ["swiss", "boot", "rec"], THEME_NAME = { swiss: "Swiss grid", boot: "Bootloader", rec: "Recovery" };
+  var THEMES = ["swiss", "boot"], THEME_NAME = { swiss: "Swiss grid", boot: "Bootloader" };
+  var DEFAULT_WEATHER = "https://flimhaus.github.io/weather/";
   var DAYS = ["zo", "ma", "di", "wo", "do", "vr", "za"];
   var DAYS_L = ["Zondag", "Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag"];
   var MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
@@ -111,6 +102,7 @@
   function dark() { return read("tl_theme") === "dark"; }           // shared with the Tasks app
   function bootAnim() { return read("db_bootanim") !== false; }
   function tasksLink() { return read("db_tasks_url") || DEFAULT_TASKS; }
+  function weatherLink() { return read("db_weather_url") || DEFAULT_WEATHER; }
   function place() { return read("db_place") || { name: "Amsterdam", lat: 52.37, lon: 4.89 }; }
   function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function isoWeek(d) {
@@ -181,7 +173,7 @@
         if (new Date(h.time[k]).getTime() < now) continue;
         hours.push({ h: h.time[k].slice(11, 13), t: Math.round(h.temperature_2m[k]), p: h.precipitation_probability ? h.precipitation_probability[k] : 0 });
       }
-      S.wx = { state: "ok", temp: Math.round(d.current.temperature_2m), feels: Math.round(d.current.apparent_temperature),
+      S.wx = { state: "ok", exact: Math.round(d.current.temperature_2m * 10) / 10, temp: Math.round(d.current.temperature_2m), feels: Math.round(d.current.apparent_temperature),
         code: d.current.weather_code, wind: Math.round(d.current.wind_speed_10m),
         min: d.daily ? Math.round(d.daily.temperature_2m_min[0]) : null, max: d.daily ? Math.round(d.daily.temperature_2m_max[0]) : null,
         rain: rain, hours: hours, at: hm(new Date()) };
@@ -206,9 +198,9 @@
     var t = theme();
     document.body.className = "t-" + t + (t === "swiss" && dark() ? " dark" : "");
     var mc = document.querySelector('meta[name="theme-color"]');
-    if (mc) mc.setAttribute("content", t === "boot" ? "#040704" : t === "rec" ? "#000000" : dark() ? "#000000" : "#ffffff");
+    if (mc) mc.setAttribute("content", t === "boot" ? "#040704" : dark() ? "#000000" : "#ffffff");
     var app = el("app"); app.innerHTML = "";
-    var root = (t === "swiss" ? swiss : t === "boot" ? boot : rec)();
+    var root = (t === "boot" ? boot : swiss)();
     app.appendChild(root);
     var target = keepKey && app.querySelector('[data-k="' + keepKey + '"]');
     if (!target) target = app.querySelector("input") || app.querySelector(".f");
@@ -224,8 +216,11 @@
   function frag() { var f = document.createElement("div"); for (var i = 0; i < arguments.length; i++) if (arguments[i]) f.appendChild(arguments[i]); return f; }
   function line(text, cls) { var d = mk("div", cls || "", text); return d; }
   function dots(label, value, width) {
-    var w = width || 24, fill = Math.max(2, w - label.length - String(value).length - 1);
-    return label + " " + new Array(fill).join(".") + " " + value;
+    var w = width || 24; value = String(value);
+    var room = w - label.length - 4;                       // keep at least " .. " between
+    if (value.length > room) value = value.charAt(0) === "[" ? "[" + value.slice(1, Math.max(2, room - 1)) + "]" : value.slice(0, Math.max(1, room));
+    var fill = Math.max(3, w - label.length - value.length);
+    return label + " " + new Array(fill - 1).join(".") + " " + value;
   }
 
   // ---------- menu actions shared by all themes
@@ -236,8 +231,9 @@
     if (t === "swiss") items.push(["m-mode", "Modus", dark() ? "donker" : "licht", function () { store("tl_theme", dark() ? "basic" : "dark"); render(); }]);
     else items.push(["m-anim", "Opstartscherm", bootAnim() ? "aan" : "uit", function () { store("db_bootanim", !bootAnim()); render(); }]);
     items.push(["m-place", "Plaats", place().name, function () { go("place"); }]);
-    items.push(["m-link", "Takenlink", tasksLink().replace(/^https?:\/\//, "").slice(0, 18), function () { go("link"); }]);
-    items.push(["m-token", "Todoist-token", read("tl_token") ? "ingesteld" : "leeg", function () { go("token"); }]);
+    items.push(["m-link", "Takenlink", read("db_tasks_url") ? "eigen" : "std", function () { go("link"); }]);
+    items.push(["m-wlink", "Weerlink", read("db_weather_url") ? "eigen" : "std", function () { go("wlink"); }]);
+    items.push(["m-token", "Token", read("tl_token") ? "ok" : "leeg", function () { go("token"); }]);
     items.push(["m-reboot", t === "swiss" ? "Vernieuwen" : "Herstarten", "", function () { reboot(); }]);
     items.push(["m-back", "Terug", "", function () { go("main"); }]);
     return items;
@@ -251,8 +247,9 @@
     input.type = kind === "token" ? "password" : "text";
     input.autocomplete = "off";
     input.setAttribute("data-k", "in-" + kind);
-    var title = kind === "place" ? "Plaats zoeken" : kind === "token" ? "Todoist API-token" : "Adres van je takensite";
+    var title = kind === "place" ? "Plaats zoeken" : kind === "token" ? "Todoist API-token" : kind === "wlink" ? "Adres van je weersite" : "Adres van je takensite";
     if (kind === "link") input.value = tasksLink();
+    if (kind === "wlink") input.value = weatherLink();
     if (kind === "place") input.placeholder = "Amsterdam";
     box.appendChild(line(title, theme() === "swiss" ? "lb" : "dim"));
     box.appendChild(input);
@@ -260,6 +257,7 @@
       var v = input.value.replace(/^\s+|\s+$/g, "");
       if (kind === "token") { if (!v) return; store("tl_token", v.replace(/\s+/g, "")); loadTasks(function () { go("main"); }); return; }
       if (kind === "link") { store("db_tasks_url", v && v !== DEFAULT_TASKS ? v : null); go("main"); return; }
+      if (kind === "wlink") { store("db_weather_url", v && v !== DEFAULT_WEATHER ? v : null); go("main"); return; }
       if (!v) return;
       placeResults = [{ name: "Zoeken…" }]; render();
       get("https://geocoding-api.open-meteo.com/v1/search?count=5&language=nl&name=" + encodeURIComponent(v), {}, function (err, d) {
@@ -289,7 +287,7 @@
     head.appendChild(mk("b", "", "DASH"));
     head.appendChild(mk("span", "", DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + " · wk " + pad(isoWeek(d))));
     root.appendChild(head);
-    if (view === "menu" || view === "place" || view === "token" || view === "link") {
+    if (view !== "main") {
       var g = mk("div", "grid");
       if (view === "menu") menuItems().forEach(function (it) {
         var r = mk("span", "row"); r.appendChild(mk("span", "", it[1])); r.appendChild(mk("span", "val", it[2]));
@@ -307,24 +305,21 @@
         : mk("div", "tile" + (opts.cls ? " " + opts.cls : ""));
       var lb = mk("span", "lb"); lb.appendChild(mk("span", "", label)); if (opts.r) lb.appendChild(mk("span", "", opts.r));
       t.appendChild(lb);
-      t.appendChild(mk("span", "v" + (opts.small ? " s" : "") + (opts.acc ? " acc" : ""), value));
+      t.appendChild(mk("span", "v" + (opts.small ? " s" : "") + (opts.xs ? " xs" : "") + (opts.acc ? " acc" : ""), value));
       if (sub) t.appendChild(mk("span", "sub", sub));
       return t;
     }
     var T = S.tasks, W = S.wx;
-    grid.appendChild(tile("tijd", "Tijd", hm(d), DAYS_L[d.getDay()]));
+    var noop = function () {};
+    grid.appendChild(tile("tijd", "Tijd", hm(d), DAYS_L[d.getDay()], { fn: function () { loadAll(); } }));
     grid.appendChild(tile("taken", "Taken", T.count != null ? String(T.count) : (T.state === "wait" ? "…" : "–"),
       T.state === "err" ? T.msg : T.state === "cache" ? "opgeslagen" : "vandaag", { href: tasksLink(), cls: "inv", r: "→" }));
-    grid.appendChild(tile("laat", "Te laat", T.late != null ? String(T.late) : "–", T.late ? "achterstallig" : "niets", { acc: !!T.late }));
-    grid.appendChild(tile("temp", "Temp", W.temp != null ? W.temp + "°" : "…", W.feels != null ? "voelt " + W.feels + "°" : "", { fn: function () { S.wx.state = "wait"; loadWeather(render); }, r: place().name }));
-    grid.appendChild(tile("weer", "Weer", W.code != null ? wxWord(W.code) : "–", W.min != null ? W.min + "° / " + W.max + "°" : "", { small: true }));
-    grid.appendChild(tile("regen", "Regen 2u", rainText(false), W.rain === "dry" || W.rain === "now" ? "" : "verwacht", { small: true, acc: W.rain && W.rain !== "dry" }));
-    var hrs = (W.hours || []).map(function (x) { return x.h + "u " + x.t + "°"; }).join("  ");
-    grid.appendChild(tile("wind", "Wind", W.wind != null ? W.wind + " km/u" : "–", "", { small: true }));
-    grid.appendChild(tile("menu", "Menu", "≡", "instellingen", { fn: function () { go("menu"); }, small: false }));
-    if (hrs) grid.appendChild(tile("uren", "Komende uren", hrs, "", { small: true, cls: "wide" }));
+    var ex = W.exact != null ? W.exact : W.temp;
+    grid.appendChild(tile("temp", "Temp nu", ex != null ? String(ex).replace(".", ",") + "\u00b0" : "\u2026", place().name, { fn: function () { S.wx.state = "wait"; loadWeather(render); } }));
+    grid.appendChild(tile("weer", "Weer", "\u2192", "open weerpagina", { href: weatherLink(), cls: "inv" }));
+    grid.appendChild(tile("menu", "Menu", "\u2261", "instellingen", { fn: function () { go("menu"); }, cls: "wide" }));
     root.appendChild(grid);
-    root.appendChild(mk("div", "foot", (W.state === "cache" ? "weer opgeslagen · " : "") + "# menu · 5 taken"));
+    root.appendChild(mk("div", "foot", "# menu \u00b7 5 taken \u00b7 6 weer"));
     return root;
   }
 
@@ -333,31 +328,40 @@
   function bootLine(state, name, value) {
     var d = mk("div"), t = statusTag(state);
     d.appendChild(mk("span", t[1], t[0]));
-    d.appendChild(document.createTextNode(" " + name + " " + new Array(Math.max(2, 13 - name.length)).join(".") + " " + value));
+    d.appendChild(document.createTextNode(" " + name + " " + new Array(Math.max(2, 11 - name.length)).join(".") + " " + value));
     return d;
+  }
+  function bootRow(key, state, name, value, href) {
+    var row = act(key, null, href || function () {}, "", href ? "a" : null);
+    var l = bootLine(state, name, value);
+    while (l.firstChild) row.appendChild(l.firstChild);
+    return row;
   }
   function boot() {
     var root = mk("div", "scr"), d = new Date();
     if (view === "boot") { bootLines.forEach(function (l) { root.appendChild(l); }); return root; }
-    root.appendChild(line("DASH bootloader r09 · kyf42", "dim"));
+    root.appendChild(line("DASH bootloader r09", "dim"));
     root.appendChild(line(""));
     var T = S.tasks, W = S.wx;
     if (view === "main") {
-      root.appendChild(bootLine("ok", "clock", hm(d)));
-      root.appendChild(bootLine("ok", "date", DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1) + " wk" + pad(isoWeek(d))));
-      root.appendChild(bootLine(T.state, "tasks.dat", T.count != null ? T.count + " items" : (T.msg || "...")));
-      if (T.late != null) root.appendChild(bootLine(T.late ? "cache" : "ok", "overdue", String(T.late)).firstChild.className === "warn" && T.late ? (function () { var x = bootLine("ok", "overdue", String(T.late)); x.firstChild.textContent = "[WARN]"; x.firstChild.className = "warn"; return x; })() : bootLine("ok", "overdue", "0"));
-      root.appendChild(bootLine(W.state, "weather", W.temp != null ? W.temp + "C " + wxWord(W.code).toLowerCase() : (W.msg || "...")));
-      if (W.temp != null) {
-        root.appendChild(bootLine(W.state, "feels", W.feels + "C  " + W.min + "/" + W.max));
-        root.appendChild(bootLine(W.state, "rain.2h", W.rain === "dry" ? "dry" : W.rain === "now" ? "NOW" : "@" + W.rain));
-        root.appendChild(bootLine(W.state, "wind", W.wind + " km/h"));
+      var TL = tasksLink(), WL = weatherLink();
+      root.appendChild(bootRow("b-clock", "ok", "clock", hm(d), null));
+      root.appendChild(bootRow("b-date", "ok", "date", DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1), null));
+      root.appendChild(bootRow("b-week", "ok", "week", pad(isoWeek(d)), null));
+      root.appendChild(bootRow("b-tasks", T.state, "tasks.dat", T.count != null ? T.count + " items" : (T.msg || "..."), TL));
+      if (T.late != null) {
+        var ol = bootRow("b-late", "ok", "overdue", String(T.late), TL);
+        if (T.late) { ol.firstChild.textContent = "[WARN]"; ol.firstChild.className = "warn"; }
+        root.appendChild(ol);
       }
+      var bx = W.exact != null ? W.exact : W.temp;
+      root.appendChild(bootRow("b-wx", W.state, "temp", bx != null ? bx + "C" : (W.msg || "..."), WL));
       root.appendChild(line(""));
       root.appendChild(line("-- commands --", "dim"));
-      root.appendChild(act("c1", "> [1] open tasks.dat", tasksLink(), "", "a"));
-      root.appendChild(act("c2", "> [2] reboot", function () { reboot(); }));
-      root.appendChild(act("c3", "> [3] config", function () { go("menu"); }));
+      root.appendChild(act("c1", "> [1] open tasks", TL, "", "a"));
+      root.appendChild(act("c2", "> [2] open weather", WL, "", "a"));
+      root.appendChild(act("c3", "> [3] reboot", function () { reboot(); }));
+      root.appendChild(act("c4", "> [4] config", function () { go("menu"); }));
       root.appendChild(line(""));
       var p = mk("div"); p.appendChild(document.createTextNode("root@kyf42:~$ ")); p.appendChild(mk("span", "cur", " ")); root.appendChild(p);
     } else if (view === "menu") {
@@ -367,50 +371,15 @@
     return root;
   }
 
-  // ================= RECOVERY =================
-  function rec() {
-    var root = mk("div", "scr"), d = new Date(), T = S.tasks, W = S.wx;
-    if (view === "boot") { bootLines.forEach(function (l) { root.appendChild(l); }); return root; }
-    root.appendChild(line("*** DASH RECOVERY r09 ***", "title"));
-    root.appendChild(line("payload ok · " + hm(d) + " · " + DAYS[d.getDay()] + " " + pad(d.getDate()) + "." + pad(d.getMonth() + 1), "dim"));
-    root.appendChild(line(""));
-    var W2 = 22;
-    if (view === "main") {
-      root.appendChild(act("r-taken", dots("TAKEN", "[" + (T.count != null ? T.count : "?") + "]", W2), tasksLink(), "", "a"));
-      var late = act("r-laat", null, function () {});
-      late.appendChild(document.createTextNode(dots("TE LAAT", "", W2 - 4)));
-      late.appendChild(mk("span", T.late ? "warn" : "", "[" + (T.late != null ? T.late : "?") + "]"));
-      root.appendChild(late);
-      root.appendChild(act("r-weer", dots("WEER", "[" + (W.temp != null ? W.temp + "°" : "?") + "]", W2), function () { S.wx.state = "wait"; loadWeather(render); }));
-      root.appendChild(act("r-voelt", dots("VOELT", "[" + (W.feels != null ? W.feels + "°" : "?") + "]", W2), function () {}));
-      root.appendChild(act("r-regen", dots("REGEN 2U", "[" + rainText(true) + "]", W2), function () {}));
-      root.appendChild(act("r-minmax", dots("MIN/MAX", "[" + (W.min != null ? W.min + "/" + W.max : "?") + "]", W2), function () {}));
-      root.appendChild(line(new Array(W2 + 2).join("-"), "sep"));
-      root.appendChild(act("r-menu", "INSTELLINGEN", function () { go("menu"); }));
-      root.appendChild(act("r-reboot", "HERSTARTEN", function () { reboot(); }));
-      root.appendChild(line(""));
-      root.appendChild(line("▲▼ kies · OK start · # menu", "dim"));
-      if (T.state === "cache" || W.state === "cache") root.appendChild(line("! offline: opgeslagen data", "warn"));
-    } else if (view === "menu") {
-      root.appendChild(line("-- INSTELLINGEN --", "dim"));
-      menuItems().forEach(function (it) { root.appendChild(act(it[0], it[2] ? dots(it[1].toUpperCase(), "[" + it[2] + "]", W2) : it[1].toUpperCase(), it[3])); });
-    } else root.appendChild(formView(view));
-    return root;
-  }
-
   // ------------------------------------------------------------------ startup sequence (boot + recovery themes)
   var BOOT_STEPS = {
     boot: [
-      ["DASH bootloader r09", "dim"], ["(c) flimhaus · unofficial build", "dim"], ["", ""],
-      ["exploit: entry point ............ found", ""], ["exploit: sandbox ................ escaped", ""],
-      ["mount /data ..................... rw", ""], ["", ""], ["Initializing", "hi"]
-    ],
-    rec: [
-      ["*** DASH RECOVERY r09 ***", "title"], ["", ""], ["Initializing recovery", ""],
-      ["verifying payload ......... ok", "dim"], ["loading modules ........... ok", "dim"]
+      ["DASH bootloader r09", "dim"], ["unofficial build", "dim"], ["", ""],
+      ["entry point ..... found", ""], ["sandbox ......... escaped", ""],
+      ["mount /data ..... rw", ""], ["payload ......... loaded", ""], ["", ""], ["Initializing", "hi"]
     ]
   };
-  function progress(pct) { var n = Math.round(pct / 5); return "[" + new Array(n + 1).join("#") + new Array(21 - n).join("-") + "] " + (pct < 10 ? "  " : pct < 100 ? " " : "") + pct + "%"; }
+  function progress(pct) { var n = Math.round(pct / 6.25); return "[" + new Array(n + 1).join("#") + new Array(17 - n).join("-") + "] " + (pct < 10 ? "  " : pct < 100 ? " " : "") + pct + "%"; }
   function startBoot() {
     var t = theme();
     if (t === "swiss" || !bootAnim()) { view = "main"; render(); loadAll(); return; }
@@ -428,7 +397,7 @@
       add("");
       var tl = bootLine(S.tasks.state, "tasks.dat", S.tasks.count != null ? S.tasks.count + " items" : (S.tasks.msg || "fail")); bootLines.push(tl);
       var wl = bootLine(S.wx.state, "weather", S.wx.temp != null ? S.wx.temp + "C" : (S.wx.msg || "fail")); bootLines.push(wl);
-      add(t === "rec" ? "booting menu..." : "boot complete. dropping to shell...", "dim");
+      add("boot ok. shell...", "dim");
       render(); finish();
     }
     bootTimer = setInterval(function () {
@@ -454,9 +423,10 @@
       if (k === "0" && view !== "main") { e.preventDefault(); placeResults = []; go(view === "menu" ? "main" : "menu"); return; }
       var num = parseInt(k, 10);
       if (num >= 1 && num <= 9) {
-        if (theme() === "boot" && view === "main" && num <= 3) { e.preventDefault(); el("app").querySelector('[data-k="c' + num + '"]').click(); return; }
+        if (theme() === "boot" && view === "main" && num <= 4) { e.preventDefault(); el("app").querySelector('[data-k="c' + num + '"]').click(); return; }
         if (theme() === "boot" && view === "menu") { var mi = menuItems()[num - 1]; if (mi) { e.preventDefault(); mi[3](); } return; }
         if (theme() === "swiss" && view === "main" && num === 5) { e.preventDefault(); location.href = tasksLink(); return; }
+        if (theme() === "swiss" && view === "main" && num === 6) { e.preventDefault(); location.href = weatherLink(); return; }
       }
     }
     var up = k === "ArrowUp" || c === 38, down = k === "ArrowDown" || c === 40;
